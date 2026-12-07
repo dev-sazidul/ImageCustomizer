@@ -1,0 +1,10 @@
+title = "Repository Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore Next.js generated build cache (gitignored)"
+paths = [
+  '''^frontend/\.next/''',
+]
