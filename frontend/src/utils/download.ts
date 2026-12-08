@@ -1,12 +1,35 @@
-export function downloadBlob(blob: Blob, filename: string): void {
+import {
+  inferDownloadFileType,
+  trackFileDownload,
+  type DownloadFileType,
+  type DownloadToolName,
+} from "../seo/ga";
+
+export type DownloadTrackingMeta = {
+  fileType?: DownloadFileType;
+  toolName: DownloadToolName;
+  downloadMethod: string;
+};
+
+export function downloadBlob(blob: Blob, filename: string, tracking?: DownloadTrackingMeta): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = filename;
   anchor.rel = "noopener";
+  // Prevent synthetic click from bubbling to document-level GTM/GA auto-listeners while preserving native download.
+  anchor.addEventListener("click", (event) => event.stopPropagation(), { once: true });
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
+  if (tracking) {
+    trackFileDownload({
+      fileName: filename,
+      fileType: tracking.fileType ?? inferDownloadFileType(filename),
+      toolName: tracking.toolName,
+      downloadMethod: tracking.downloadMethod,
+    });
+  }
   // Revoking in the same tick can cancel the download in some browsers.
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }

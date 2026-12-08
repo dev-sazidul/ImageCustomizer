@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { getBlogPost } from "../data/blogPosts";
 import { Link } from "../lib/navigation";
-import { EcosystemSection } from "../components/layout/EcosystemSection";
 import { useDocumentTitle } from "../hooks/useObjectUrl";
 import { NotFoundPage } from "./NotFoundPage";
 
@@ -312,10 +311,6 @@ export function BlogPostPage({ slug }: { slug: string }) {
             Create Passport & Avatar Photo
           </Link>
         </div>
-      </div>
-
-      <div className="mt-16 border-t border-line pt-12">
-        <EcosystemSection />
       </div>
     </article>
   );

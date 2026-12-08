@@ -261,7 +261,12 @@ export function useImageEditor(foregroundUrl: string, maxBytes: number, fileName
           format,
           mode,
         });
-        downloadBlob(blob, editedFilename(fileName, format));
+        const fileType = format === "jpeg" ? "jpg" : format;
+        downloadBlob(blob, editedFilename(fileName, format), {
+          fileType,
+          toolName: "image_editor",
+          downloadMethod: mode === "transparent" ? `editor_${fileType}_transparent` : `editor_${fileType}_background`,
+        });
       } catch (err) {
         setExportError(err instanceof Error ? err.message : "Could not export that image.");
       } finally {

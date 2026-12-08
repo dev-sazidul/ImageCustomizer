@@ -1,7 +1,9 @@
 import { Image, MousePointerClick, Palette, ShieldCheck, Sparkles, Timer, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-const features: Array<{ icon: LucideIcon; title: string; body: string }> = [
+import { Link } from "../../lib/navigation";
+
+const features: Array<{ icon: LucideIcon; title: string; body: string; href?: string; linkLabel?: string }> = [
   {
     icon: Sparkles,
     title: "AI background removal",
@@ -31,6 +33,8 @@ const features: Array<{ icon: LucideIcon; title: string; body: string }> = [
     icon: UserRound,
     title: "Portrait and passport sizes",
     body: "Frame a cutout for a profile photo or a document size. Each official size stays attached to its source, and unverified sizes are marked.",
+    href: "/portrait",
+    linkLabel: "Open Portrait & Passport studio →",
   },
   {
     icon: ShieldCheck,
@@ -51,6 +55,13 @@ export function Features() {
             </span>
             <h3 className="mt-4 font-semibold">{feature.title}</h3>
             <p className="mt-2 text-sm leading-6 text-muted">{feature.body}</p>
+            {feature.href && feature.linkLabel ? (
+              <p className="mt-3 text-sm font-semibold">
+                <Link to={feature.href} className="text-brand hover:text-brand-dark">
+                  {feature.linkLabel}
+                </Link>
+              </p>
+            ) : null}
           </article>
         ))}
       </div>

@@ -319,7 +319,12 @@ export function PortraitTool({
     try {
       const canvas = await paintExport();
       const blob = await blobWithDpi(await canvasBlob(canvas, format, JPEG_QUALITY), preset.dpi);
-      downloadBlob(blob, `solva-${preset.id}.${format === "jpeg" ? "jpg" : "png"}`);
+      const ext = format === "jpeg" ? "jpg" : "png";
+      downloadBlob(blob, `solva-${preset.id}.${ext}`, {
+        fileType: ext,
+        toolName: "portrait_studio",
+        downloadMethod: "portrait_photo",
+      });
     } catch (error) {
       setExportError(error instanceof Error ? error.message : "The photo could not be exported.");
     } finally {
@@ -346,7 +351,11 @@ export function PortraitTool({
         rows: layout.tiles.rows,
       });
       const blob = await blobWithDpi(await canvasBlob(canvas, "jpeg", JPEG_QUALITY), 300);
-      downloadBlob(blob, `solva-${preset.id}-${paper}-sheet.jpg`);
+      downloadBlob(blob, `solva-${preset.id}-${paper}-sheet.jpg`, {
+        fileType: "jpg",
+        toolName: "portrait_studio",
+        downloadMethod: `print_sheet_${paper}`,
+      });
     } catch (error) {
       setExportError(error instanceof Error ? error.message : "The print sheet could not be exported.");
     } finally {
