@@ -51,7 +51,9 @@ describe("Solva app", () => {
 
   it("shows the upload limit from the server", async () => {
     renderAt();
-    expect(screen.getByRole("heading", { name: "Remove Image Backgrounds in Seconds" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Free Background Remover — Remove Image Backgrounds in Seconds" }),
+    ).toBeInTheDocument();
     expect(await screen.findByText(/up to 10 MB/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Browse image" })).toBeInTheDocument();
     expect(screen.getByText(/processed in memory and is not stored/)).toBeInTheDocument();
@@ -123,17 +125,20 @@ describe("Solva app", () => {
     expect(removeBackground).not.toHaveBeenCalled();
   });
 
-  it("explains that nothing is stored and how sign-in cookies work", async () => {
+  it("explains that nothing is stored, how sign-in cookies work, and how AdSense & analytics operate", async () => {
     renderAt("/privacy");
     expect(await screen.findByRole("heading", { name: "Privacy" })).toBeInTheDocument();
-    expect(screen.getByText(/neither is the transparent result/i)).toBeInTheDocument();
-    expect(screen.getByText(/cannot be read by scripts/i)).toBeInTheDocument();
-    expect(screen.getByText(/Advertising is not configured/i)).toBeInTheDocument();
+    expect(screen.getByText(/neither your original upload nor the resulting transparent PNG cutout is stored/i)).toBeInTheDocument();
+    expect(screen.getByText(/scripts on the page cannot read/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Advertising \(Google AdSense\) & Consent/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Advertising is not configured/i)).not.toBeInTheDocument();
   });
 
-  it("does not invent a contact form when no email is configured", async () => {
+  it("displays the official contact email fallback without a form when none is sent by server config", async () => {
     renderAt("/contact");
-    expect(await screen.findByText(/has not been published/i)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Contact" })).toBeInTheDocument();
+    expect(screen.getAllByText("contact@imagecustomize.site").length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/has not been published/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /send/i })).not.toBeInTheDocument();
   });
 

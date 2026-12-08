@@ -1,6 +1,6 @@
 "use client";
 
-import { EcosystemSection, FutureSolutionBadge } from "../components/layout/EcosystemSection";
+import { FutureSolutionBadge } from "../components/layout/EcosystemSection";
 import { TextPage } from "../components/layout/TextPage";
 
 export function AboutPage() {
@@ -31,10 +31,6 @@ export function AboutPage() {
         </a>
         , or assembling YouTube thumbnails, Solva streamlines your creative workflow.
       </p>
-
-      <div className="mt-12 border-t border-line pt-10">
-        <EcosystemSection />
-      </div>
     </TextPage>
   );
 }

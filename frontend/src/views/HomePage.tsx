@@ -34,10 +34,10 @@ export function HomePage() {
       <section id="remove" className="scroll-mt-24 mx-auto w-full max-w-6xl px-5 pb-8 pt-8 sm:pt-12">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            Remove Image Backgrounds in Seconds
+            Free Background Remover — Remove Image Backgrounds in Seconds
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-muted sm:text-lg">
-            Drop in a photo. Solva cuts out the subject and gives you a transparent PNG you can download.
+            Drop in a photo to remove the background automatically. Solva cuts out the subject and gives you a crisp transparent PNG or solid-color JPG to download.
           </p>
           <p className="mt-4 text-sm font-semibold">
             <Link to="/portrait" className="text-brand hover:text-brand-dark">

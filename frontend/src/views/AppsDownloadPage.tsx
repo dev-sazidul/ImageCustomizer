@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 
 import { Button } from "../components/common/Button";
+import { useDocumentTitle } from "../hooks/useObjectUrl";
 import { clearInstallPrompt, getInstallPrompt, wasInstalled } from "../pwa/install-prompt";
 import { detectInstallPlatform, isInAppBrowser, isStandaloneDisplay, type InstallPlatform } from "../pwa/platform";
 
 export function AppsDownloadPage() {
+  useDocumentTitle("Install Solva");
   const [platform, setPlatform] = useState<InstallPlatform>("desktop");
   const [inApp, setInApp] = useState(false);
   const [standalone, setStandalone] = useState(false);

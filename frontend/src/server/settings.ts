@@ -1,4 +1,4 @@
-import { DEFAULT_LOCAL_URL, PRODUCTION_DOMAIN } from "../seo/siteConfig";
+import { DEFAULT_CONTACT_EMAIL, DEFAULT_LOCAL_URL, PRODUCTION_DOMAIN } from "../seo/siteConfig";
 
 /**
  * Server settings, read from the environment on each call so tests and a
@@ -48,7 +48,7 @@ export function serverSettings() {
     /** Reverse proxies in front of Next.js that append to X-Forwarded-For. */
     trustedProxyCount: Math.max(0, int("TRUSTED_PROXY_COUNT", 1)),
 
-    contactEmail: text("CONTACT_EMAIL") || null,
+    contactEmail: text("CONTACT_EMAIL", DEFAULT_CONTACT_EMAIL),
 
     smtpHost: text("SMTP_HOST"),
     smtpPort: int("SMTP_PORT", 587),

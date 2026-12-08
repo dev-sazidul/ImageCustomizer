@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BLOG_POSTS } from "../data/blogPosts";
-import { formatDocumentTitle, resolvePageMeta, SITEMAP_PATHS } from "./metadata";
+import {
+  ABOUT_DOCUMENT_TITLE,
+  formatDocumentTitle,
+  HOME_DOCUMENT_TITLE,
+  resolvePageMeta,
+  SITEMAP_PATHS,
+} from "./metadata";
 import { DEFAULT_LOCAL_URL, DEFAULT_PRODUCTION_URL, getSiteOrigin } from "./siteConfig";
 
 const origin = "https://solva.example";
@@ -11,9 +17,11 @@ describe("route metadata", () => {
     vi.unstubAllEnvs();
   });
 
-  it("keeps the existing home title", () => {
-    expect(formatDocumentTitle("Home")).toBe("Solva — Remove Image Backgrounds");
-    expect(resolvePageMeta("/", origin).title).toBe("Solva — Remove Image Backgrounds");
+  it("uses the optimized SEO home title and consistent About title", () => {
+    expect(formatDocumentTitle("Home")).toBe(HOME_DOCUMENT_TITLE);
+    expect(resolvePageMeta("/", origin).title).toBe(HOME_DOCUMENT_TITLE);
+    expect(formatDocumentTitle("About Solva")).toBe(ABOUT_DOCUMENT_TITLE);
+    expect(resolvePageMeta("/about", origin).title).toBe(ABOUT_DOCUMENT_TITLE);
   });
 
   it("gives every indexable route a unique title, description, and canonical URL", () => {
@@ -48,18 +56,27 @@ describe("route metadata", () => {
     }
   });
 
-  it("keeps private routes out of the sitemap and marks unknown URLs as 404", () => {
+  it("keeps auth and private routes out of the sitemap and marks unknown URLs as 404", () => {
+    expect(SITEMAP_PATHS).not.toContain("/sign-in");
+    expect(SITEMAP_PATHS).not.toContain("/register");
     expect(SITEMAP_PATHS).not.toContain("/profile");
     expect(SITEMAP_PATHS).not.toContain("/account");
+    expect(SITEMAP_PATHS).not.toContain("/forgot-password");
     expect(SITEMAP_PATHS).not.toContain("/reset-password");
     expect(resolvePageMeta("/profile", origin).robots).toBe("noindex,nofollow");
     expect(resolvePageMeta("/missing", origin).status).toBe(404);
     expect(resolvePageMeta("/about/", origin).canonical).toBe(`${origin}/about`);
   });
 
-  it("resolves site origin with environment variable or clean fallbacks", () => {
+  it("resolves site origin with environment variable, canonicalizes www, and falls back cleanly", () => {
     vi.stubEnv("SITE_URL", "https://custom-domain.example/");
     expect(getSiteOrigin()).toBe("https://custom-domain.example");
+
+    vi.stubEnv("SITE_URL", "https://www.imagecustomize.site/");
+    expect(getSiteOrigin()).toBe(DEFAULT_PRODUCTION_URL);
+
+    vi.stubEnv("SITE_URL", "http://imagecustomize.site");
+    expect(getSiteOrigin()).toBe(DEFAULT_PRODUCTION_URL);
 
     vi.stubEnv("SITE_URL", "");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");

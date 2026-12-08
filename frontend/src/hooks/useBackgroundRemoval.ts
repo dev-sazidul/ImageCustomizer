@@ -97,7 +97,11 @@ export function useBackgroundRemoval(maxBytes: number) {
 
   const downloadPng = useCallback(() => {
     if (!resultBlob) return;
-    downloadBlob(resultBlob, "solva-cutout.png");
+    downloadBlob(resultBlob, "solva-cutout.png", {
+      fileType: "png",
+      toolName: "background_remover",
+      downloadMethod: "transparent_png",
+    });
   }, [resultBlob]);
 
   const downloadJpg = useCallback(
@@ -106,7 +110,12 @@ export function useBackgroundRemoval(maxBytes: number) {
       jpgLock.current = true;
       setJpgBusy(true);
       try {
-        downloadBlob(await flattenToJpeg(resultBlob, background), "solva-cutout.jpg");
+        const method = background.trim().toUpperCase() === "#FFFFFF" ? "jpg_white" : "jpg_background";
+        downloadBlob(await flattenToJpeg(resultBlob, background), "solva-cutout.jpg", {
+          fileType: "jpg",
+          toolName: "background_remover",
+          downloadMethod: method,
+        });
       } catch (err) {
         setError(err instanceof Error ? err.message : "The JPG could not be created.");
       } finally {

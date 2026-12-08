@@ -1,3 +1,5 @@
+import { DEFAULT_CONTACT_EMAIL } from "../seo/siteConfig";
+
 export type PublicConfig = {
   max_upload_bytes: number;
   max_dimension_px: number;
@@ -40,5 +42,5 @@ export const FALLBACK_CONFIG: PublicConfig = {
   supported_formats: ["PNG", "JPEG", "WEBP"],
   output_formats: ["png", "jpeg"],
   ai_model: null,
-  contact_email: null,
+  contact_email: DEFAULT_CONTACT_EMAIL,
 };

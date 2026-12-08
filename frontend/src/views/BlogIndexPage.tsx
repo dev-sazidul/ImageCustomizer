@@ -2,7 +2,6 @@
 
 import { BLOG_POSTS } from "../data/blogPosts";
 import { Link } from "../lib/navigation";
-import { EcosystemSection } from "../components/layout/EcosystemSection";
 import { useDocumentTitle } from "../hooks/useObjectUrl";
 
 export function BlogIndexPage() {
@@ -61,10 +60,6 @@ export function BlogIndexPage() {
             </div>
           </article>
         ))}
-      </div>
-
-      <div className="mt-20 border-t border-line pt-12">
-        <EcosystemSection />
       </div>
     </div>
   );
