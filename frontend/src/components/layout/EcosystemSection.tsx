@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { cn } from "../../utils/cn";
 
 export interface EcosystemTool {
@@ -63,11 +64,12 @@ export function EcosystemSection({
   className?: string;
   compact?: boolean;
 }) {
+  const headingId = useId();
   return (
-    <section className={cn("w-full", className)} aria-label="Our Free Ecosystem Tools">
+    <section className={cn("w-full", className)} aria-labelledby={headingId}>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-semibold tracking-tight text-ink">
+          <h2 id={headingId} className="text-base font-semibold tracking-tight text-ink">
             Our Free Ecosystem Tools
           </h2>
           <p className="text-xs text-muted">

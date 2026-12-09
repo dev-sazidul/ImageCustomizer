@@ -1,7 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+
+import { useAdConsent } from "../ads/consent";
 
 declare global {
   interface Window {
@@ -25,21 +27,23 @@ function trackPageView(pathname: string) {
 
 export function GoogleAnalytics() {
   const pathname = usePathname() || "/";
-  const initialPath = useRef<string | null>(null);
+  const consent = useAdConsent();
 
   useEffect(() => {
+    if (consent.status !== "granted") {
+      lastTrackedPath = "";
+      return;
+    }
     const frame = window.requestAnimationFrame(() => {
       const page = pathname.startsWith("/") ? pathname : `/${pathname}`;
-      // The GA4 tag already sends the first page_view. Sending it again would double-count.
-      if (initialPath.current === null) {
-        initialPath.current = page;
-        lastTrackedPath = page;
-        return;
-      }
       trackPageView(page);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [pathname]);
+  }, [pathname, consent.status]);
 
   return null;
+}
+
+export function resetPageViewTrackingForTests(): void {
+  lastTrackedPath = "";
 }

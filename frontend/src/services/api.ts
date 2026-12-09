@@ -16,7 +16,13 @@ export function getErrorMessage(error: unknown): string {
     const data = error.response?.data;
     if (isApiError(data)) return data.error.message;
     if (error.response?.status === 413) return "That file is larger than the upload limit.";
-    if (error.code === "ECONNABORTED") return "The request timed out. Try a smaller image.";
+    if (error.response?.status === 429) return "Too many requests right now. Wait a moment and try again.";
+    if (error.response?.status === 502 || error.response?.status === 503) {
+      return "The background removal service is temporarily unavailable. Please try again.";
+    }
+    if (error.response?.status === 504 || error.code === "ECONNABORTED") {
+      return "The request timed out. Try a smaller image.";
+    }
     if (!error.response) return "Could not reach the server. Check your connection and try again.";
     return "The image could not be processed. Please try again.";
   }

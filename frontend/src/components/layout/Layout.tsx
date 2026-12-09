@@ -7,6 +7,7 @@ import { AdConsentProvider } from "../ads/AdConsentProvider";
 import { AdSenseLoader } from "../ads/AdSenseLoader";
 import { AdSlot } from "../ads/AdSlot";
 import { OfflineNotice } from "../../pwa/OfflineNotice";
+import { GoogleAnalytics } from "../../seo/GoogleAnalytics";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 
@@ -37,6 +38,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
         <AdConsentNotice />
         <AdSenseLoader />
+        <GoogleAnalytics />
         <main id="content" className="min-w-0 flex-1">
           {children}
         </main>

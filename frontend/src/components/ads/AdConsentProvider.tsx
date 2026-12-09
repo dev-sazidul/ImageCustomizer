@@ -17,20 +17,36 @@ export function AdConsentProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.__tcfapi !== "function") {
-      return;
-    }
-    setCmpManaged(true);
-    window.__tcfapi("addEventListener", 2, (tcData, success) => {
-      if (!success || !tcData) return;
-      if (tcData.gdprApplies === false) return;
-      if (tcData.eventStatus === "useractioncomplete" || tcData.eventStatus === "tcloaded") {
-        const purposeOne = Boolean(tcData.purpose?.consents?.["1"]);
-        const nextStatus: ConsentStatus = purposeOne ? "granted" : "denied";
-        setStatus(nextStatus);
-        syncRuntimeConsent(nextStatus);
+    if (typeof window === "undefined") return;
+    let attached = false;
+    let attempts = 0;
+
+    const attachTcf = (): boolean => {
+      if (attached || typeof window.__tcfapi !== "function") return false;
+      attached = true;
+      setCmpManaged(true);
+      window.__tcfapi("addEventListener", 2, (tcData, success) => {
+        if (!success || !tcData) return;
+        if (tcData.gdprApplies === false) return;
+        if (tcData.eventStatus === "useractioncomplete" || tcData.eventStatus === "tcloaded") {
+          const purposeOne = Boolean(tcData.purpose?.consents?.["1"]);
+          const nextStatus: ConsentStatus = purposeOne ? "granted" : "denied";
+          setStatus(nextStatus);
+          syncRuntimeConsent(nextStatus);
+        }
+      });
+      return true;
+    };
+
+    if (attachTcf()) return;
+    const timer = window.setInterval(() => {
+      attempts += 1;
+      if (attachTcf() || attempts >= 40) {
+        window.clearInterval(timer);
       }
-    });
+    }, 250);
+
+    return () => window.clearInterval(timer);
   }, []);
 
   const value = useMemo(
