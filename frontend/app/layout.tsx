@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { ADSENSE_CLIENT_ID, CLARITY_PROJECT_ID, CONSENT_STORAGE_KEY } from "../src/ads/publisher";
 import { PwaRuntime } from "../src/pwa/PwaRuntime";
 import { GA_MEASUREMENT_ID } from "../src/seo/ga";
-import { GoogleAnalytics } from "../src/seo/GoogleAnalytics";
 import { HOME_DOCUMENT_TITLE, resolvePageMeta } from "../src/seo/metadata";
 import { getSiteOrigin } from "../src/seo/siteConfig";
 import { Providers } from "../src/shell/Providers";
@@ -148,7 +147,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           strategy="afterInteractive"
         />
         <Providers initial={initial}>{children}</Providers>
-        <GoogleAnalytics />
         <PwaRuntime />
       </body>
     </html>

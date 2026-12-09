@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import sitemap from "../../app/sitemap";
-import { syncRuntimeConsent } from "../ads/consent";
+import { CONSENT_STORAGE_KEY, resetRuntimeConsentForTests, syncRuntimeConsent } from "../ads/consent";
 import { CLARITY_PROJECT_ID } from "../ads/publisher";
 import { serverSettings } from "../server/settings";
 import { fetchHealth, fetchPublicConfig } from "../services/imageService";
@@ -11,6 +11,7 @@ import App from "../shell/App";
 import { navigationState } from "../test/navigation-state";
 import { downloadBlob } from "../utils/download";
 import { resetDownloadTrackingForTests, trackFileDownload } from "./ga";
+import { resetPageViewTrackingForTests } from "./GoogleAnalytics";
 import { ABOUT_DOCUMENT_TITLE, resolvePageMeta } from "./metadata";
 import { LEGACY_PATH_REDIRECTS, resolvePermanentRedirect } from "./redirects";
 
@@ -46,6 +47,8 @@ describe("SEO & technical fixes verification", () => {
     localStorage.clear();
     sessionStorage.clear();
     resetDownloadTrackingForTests();
+    resetPageViewTrackingForTests();
+    resetRuntimeConsentForTests();
     vi.mocked(fetchPublicConfig).mockResolvedValue(defaultConfig);
     vi.mocked(fetchHealth).mockResolvedValue(defaultHealth);
   });
@@ -54,15 +57,34 @@ describe("SEO & technical fixes verification", () => {
     vi.unstubAllEnvs();
     delete window.gtag;
     delete window.clarity;
+    delete window.__tcfapi;
   });
 
-  it("tracks GA4 file_download events with required parameters and suppresses duplicates", () => {
+  it("tracks GA4 file_download only after analytics consent is granted and suppresses duplicates", () => {
     const gtag = vi.fn();
     window.gtag = gtag;
 
     const documentClickSpy = vi.fn();
     document.addEventListener("click", documentClickSpy);
     try {
+      // Consent unknown/denied: must NOT send file_download.
+      downloadBlob(new Blob(["png"], { type: "image/png" }), "solva-cutout.png", {
+        fileType: "png",
+        toolName: "background_remover",
+        downloadMethod: "transparent_png",
+      });
+      expect(gtag).not.toHaveBeenCalled();
+
+      localStorage.setItem(CONSENT_STORAGE_KEY, "denied");
+      downloadBlob(new Blob(["png"], { type: "image/png" }), "solva-cutout.png", {
+        fileType: "png",
+        toolName: "background_remover",
+        downloadMethod: "transparent_png",
+      });
+      expect(gtag).not.toHaveBeenCalled();
+
+      // Grant consent: file_download fires cleanly without bubbling click.
+      localStorage.setItem(CONSENT_STORAGE_KEY, "granted");
       downloadBlob(new Blob(["png"], { type: "image/png" }), "solva-cutout.png", {
         fileType: "png",
         toolName: "background_remover",
@@ -110,7 +132,7 @@ describe("SEO & technical fixes verification", () => {
     }
   });
 
-  it("redirects www.imagecustomize.site to non-www HTTPS 301 and resolves all 8 legacy URLs without chains or loops", () => {
+  it("redirects www.imagecustomize.site to non-www HTTPS 301 and resolves all legacy URLs without chains or loops", () => {
     expect(
       resolvePermanentRedirect({
         requestUrl: "https://www.imagecustomize.site/portrait?preset=us-passport",
@@ -142,6 +164,7 @@ describe("SEO & technical fixes verification", () => {
       "/privacy-policy": "/privacy",
       "/legal": "/terms",
       "/impressum": "/contact",
+      "/imprint": "/contact",
       "/support": "/contact",
       "/team": "/about",
       "/help": "/contact",
@@ -231,5 +254,42 @@ describe("SEO & technical fixes verification", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: /Keep optional cookies & ads off/i }));
     expect(clarity).toHaveBeenCalledWith("consent", false);
+  });
+
+  it("sends GA4 page_view only after analytics consent is granted and attaches async __tcfapi CMP", async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag;
+    navigationState.pathname = "/portrait";
+
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole("heading", { name: "Portrait and passport photos" });
+
+    // Wait a tick for requestAnimationFrame: no page_view while consent is unknown.
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(gtag.mock.calls.filter((c) => c[0] === "event" && c[1] === "page_view")).toHaveLength(0);
+
+    // Grant consent on /privacy -> updates consent and fires page_view once.
+    navigationState.pathname = "/privacy";
+    const view = render(<App />);
+    await user.click(screen.getByRole("button", { name: /Allow cookies & ads in this browser/i }));
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    const pageViews = gtag.mock.calls.filter((c) => c[0] === "event" && c[1] === "page_view");
+    expect(pageViews.length).toBeGreaterThanOrEqual(1);
+    expect(pageViews.at(-1)?.[2]).toMatchObject({ page_path: "/privacy" });
+    view.unmount();
+
+    // Async Funding Choices __tcfapi attaching after mount updates consent.
+    const tcfListeners: Array<(tcData: { eventStatus?: string; gdprApplies?: boolean; purpose?: { consents?: Record<string, boolean> } }, ok: boolean) => void> = [];
+    navigationState.pathname = "/";
+    render(<App />);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    window.__tcfapi = (_cmd, _ver, cb) => {
+      tcfListeners.push(cb);
+    };
+    await new Promise((resolve) => setTimeout(resolve, 320));
+    expect(tcfListeners.length).toBeGreaterThanOrEqual(1);
+    tcfListeners[0]?.({ eventStatus: "useractioncomplete", gdprApplies: true, purpose: { consents: { "1": true } } }, true);
+    expect(gtag).toHaveBeenCalledWith("consent", "update", expect.objectContaining({ analytics_storage: "granted" }));
   });
 });

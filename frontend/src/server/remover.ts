@@ -49,25 +49,44 @@ export async function removerHealth(timeoutMs = 2_000): Promise<RemoverHealth> {
 
 type Cutout = { png: ArrayBuffer; width: number; height: number };
 
+const TRANSIENT_REMOVER_STATUSES = new Set([502, 503]);
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function removeBackground(image: Uint8Array<ArrayBuffer>): Promise<Cutout> {
   const settings = serverSettings();
-  let response: Response;
-  try {
-    response = await fetch(`${settings.removerUrl}/remove`, {
-      method: "POST",
-      body: image,
-      headers: headers({ "Content-Type": "application/octet-stream" }),
-      cache: "no-store",
-      // A little longer than the service's own limit, so its 504 arrives first.
-      signal: AbortSignal.timeout((settings.processingTimeoutSeconds + 15) * 1000),
-    });
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "TimeoutError") {
-      throw new ApiError("timeout", "Background removal took too long and was stopped.", 504);
+  const timeoutMs = (settings.processingTimeoutSeconds + 15) * 1000;
+  let response: Response | null = null;
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      response = await fetch(`${settings.removerUrl}/remove`, {
+        method: "POST",
+        body: image,
+        headers: headers({ "Content-Type": "application/octet-stream" }),
+        cache: "no-store",
+        // A little longer than the service's own limit, so its 504 arrives first.
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!TRANSIENT_REMOVER_STATUSES.has(response.status) || attempt === 1) {
+        break;
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "TimeoutError") {
+        throw new ApiError("timeout", "Background removal took too long and was stopped.", 504);
+      }
+      if (attempt === 1) {
+        throw new ApiError("ai_unavailable", "The background removal service is not reachable.", 503);
+      }
     }
-    throw new ApiError("ai_unavailable", "The background removal service is not reachable.", 503);
+    await wait(500);
   }
 
+  if (!response) {
+    throw new ApiError("ai_unavailable", "The background removal service is not reachable.", 503);
+  }
   if (!response.ok) throw await removerError(response);
 
   const png = await response.arrayBuffer();

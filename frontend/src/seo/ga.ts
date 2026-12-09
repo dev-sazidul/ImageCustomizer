@@ -1,3 +1,5 @@
+import { readRuntimeConsent } from "../ads/consentStore";
+
 export const GA_MEASUREMENT_ID = "G-356VVG1Q0X";
 
 export type DownloadFileType = "png" | "jpg" | "webp";
@@ -21,8 +23,16 @@ export function inferDownloadFileType(fileName: string): DownloadFileType {
   return "png";
 }
 
+export function isAnalyticsConsentGranted(): boolean {
+  if (typeof window === "undefined") return false;
+  return readRuntimeConsent() === "granted";
+}
+
 export function trackFileDownload(params: FileDownloadParams): boolean {
   if (typeof window === "undefined" || typeof window.gtag !== "function") {
+    return false;
+  }
+  if (!isAnalyticsConsentGranted()) {
     return false;
   }
 

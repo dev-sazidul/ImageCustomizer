@@ -10,6 +10,7 @@ export const LEGACY_PATH_REDIRECTS: Readonly<Record<string, string>> = {
   "/privacy-policy": "/privacy",
   "/legal": "/terms",
   "/impressum": "/contact",
+  "/imprint": "/contact",
   "/support": "/contact",
   "/team": "/about",
   "/help": "/contact",
