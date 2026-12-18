@@ -1,0 +1,18 @@
+# Solva
+> Solva is a free AI background remover by FutureSolutionAI. Upload a PNG, JPG, or WebP image (up to 10 MB), remove the background in seconds, and download a transparent PNG. No account required. Uploads are processed in memory and not stored.
+
+## Tools
+- [Free Background Remover](https://imagecustomize.site/): Remove image backgrounds online and download transparent PNG
+- [Portrait & Passport Photos](https://imagecustomize.site/portrait): Portrait and passport/ID photo sizes with custom backgrounds and print sheets
+
+## Guides
+- [How to Create Transparent PNG Images](https://imagecustomize.site/blog/how-to-create-transparent-png-images)
+- [E-commerce Product Photo Editing Guide](https://imagecustomize.site/blog/ecommerce-product-photo-editing-clipping-guide)
+- [Professional Profile Picture & Passport Photo Design](https://imagecustomize.site/blog/professional-profile-picture-passport-photo-design)
+- [AI vs Manual Background Removal](https://imagecustomize.site/blog/mastering-image-background-removal-ai-vs-manual)
+- [Creator Workflow: YouTube Thumbnails & Social Graphics](https://imagecustomize.site/blog/creator-workflow-youtube-thumbnails-social-graphics)
+- [Optimizing Web Images: PNG/WebP Performance Guide](https://imagecustomize.site/blog/optimizing-web-images-png-webp-performance-guide)
+
+## Company
+- [About Solva](https://imagecustomize.site/about)
+- [Contact](https://imagecustomize.site/contact): contact@imagecustomize.site

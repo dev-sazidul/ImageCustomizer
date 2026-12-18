@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { FaqSection } from "../../../src/components/home/FaqSection";
 import { BLOG_POSTS, getBlogPost } from "../../../src/data/blogPosts";
 import { JsonLd } from "../../../src/seo/JsonLd";
 import { metadataFor } from "../../../src/seo/next-metadata";
@@ -34,6 +35,7 @@ export default async function Page({ params }: PageProps) {
     <>
       <JsonLd path={`/blog/${slug}`} />
       <BlogPostPage slug={slug} />
+      {post.faqs?.length ? <FaqSection items={post.faqs} /> : null}
     </>
   );
 }

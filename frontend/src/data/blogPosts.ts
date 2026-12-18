@@ -1,12 +1,16 @@
+import type { FaqItem } from "./homeFaq";
+
 export interface BlogPost {
   slug: string;
   title: string;
+  seoTitle?: string;
   description: string;
   publishedAt: string;
   readTime: string;
   category: string;
   author: string;
   tags: string[];
+  faqs?: readonly FaqItem[];
   content: string;
 }
 
@@ -583,7 +587,279 @@ For high-traffic e-commerce platforms, SaaS portals, and enterprise media publis
 
 By combining Solva's instantaneous background removal with modern compression and responsive delivery, you provide your users with stunning visuals and lightning-fast load times.
 `
-  }
+  },
+  {
+    slug: "make-png-transparent-online-free",
+    title: "How to Make a PNG Transparent Online — Free",
+    seoTitle: "How to Make a PNG Transparent Online Free (No Sign-Up)",
+    description:
+      "Make a PNG transparent online free with Solva: upload PNG, JPG, or WebP, remove the background, and download a transparent PNG. No account, no watermark.",
+    publishedAt: "2026-12-18",
+    readTime: "4 min read",
+    category: "Image Editing",
+    author: "Solva Editorial Team",
+    tags: ["Transparent PNG", "Background Removal", "Free Online Tool", "No Sign-Up"],
+    faqs: [
+      {
+        question: "Is it really free?",
+        answer:
+          "Yes. Solva is completely free to use with no credit card, no subscription, and no hidden fees.",
+      },
+      {
+        question: "Do I need an account?",
+        answer:
+          "No. You can upload an image, remove the background, and download your transparent PNG without signing up or creating an account.",
+      },
+      {
+        question: "Will there be a watermark?",
+        answer:
+          "No. Every transparent PNG downloaded from Solva is clean and watermark-free.",
+      },
+      {
+        question: "What file types and size?",
+        answer:
+          "Solva accepts PNG, JPG, and WebP images up to 10 MB and outputs a transparent PNG.",
+      },
+      {
+        question: "Are my images stored?",
+        answer:
+          "No. Uploads are processed in memory to remove the background and are not stored on Solva's servers.",
+      },
+    ],
+    content: `
+To make a PNG transparent online for free, upload your image to [Solva](/), wait a few seconds while the AI removes the background automatically, and download the transparent PNG. Solva requires no account, adds no watermark, accepts PNG, JPG, and WebP files up to 10 MB, and processes every upload in memory without storing your images.
+
+---
+
+## Step-by-Step: Make a PNG Transparent Online
+
+You do not need desktop photo software or a paid subscription to isolate a subject. Follow these four steps directly in your browser using [Solva's free background remover](/):
+
+1. **Upload:** Open [Solva](/) and drag and drop your PNG, JPG, or WebP image (up to 10 MB), or click to pick a file from your computer or phone.
+2. **Wait for removal:** Solva's AI detects the foreground subject and separates it from the background automatically in a few seconds. Everything runs in memory so your file is never saved on a server.
+3. **Preview on checkerboard:** Inspect the cutout on the transparent checkerboard preview. The grid makes it easy to confirm that edges, hair, text, or product contours look clean. If you want a solid backdrop instead of transparency, you can also pick a background color right inside the built-in editor.
+4. **Download PNG:** Click **Download PNG** to save your transparent PNG file directly to your device. There is no sign-up gate and no watermark added to the result.
+
+---
+
+## Why Transparent PNGs Matter for Everyday Projects
+
+A standard JPG image always fills the entire rectangle with opaque pixels, usually leaving a solid white or colored box behind your subject. A transparent PNG includes an alpha channel that turns the background completely see-through, letting your subject sit cleanly over any color, website header, presentation slide, or social media layout.
+
+Common uses for transparent PNG files include:
+
+- **Logos and brand marks:** Drop your company logo cleanly onto dark footers, colored banners, email signatures, and invoices without a white box around it.
+- **E-commerce and product graphics:** Place isolated products on promotional cards, comparison grids, or seasonal banners without re-shooting.
+- **Presentations and documents:** Layer clean cutouts of people, devices, or icons onto slides so text and visuals fit naturally together.
+- **Stickers, thumbnails, and social posts:** Combine a clean foreground cutout with bold text or custom backgrounds in seconds.
+
+If you specifically need an official ID, visa, or profile headshot instead of a transparent cutout, switch to [Solva's Portrait & Passport Studio](/portrait) to choose standard portrait sizes, set a clean background color, and generate printable sheets.
+
+---
+
+## Tips for Cleaner Transparent Cutouts
+
+Automated background removal works best when the source image gives the AI clear visual cues. Keep these simple habits in mind before uploading:
+
+- **Start with a sharp, well-lit image:** Clear focus and even lighting help the model separate edges cleanly, especially around hair, glasses, or thin cables.
+- **Avoid low-contrast backgrounds:** A dark subject in front of a dark wall is harder to separate than a subject that contrasts clearly with what is behind it.
+- **Upload the cleanest copy up to 10 MB:** Higher-clarity originals preserve finer edge detail than heavily compressed screenshots.
+- **Check the checkerboard preview before downloading:** Look closely at gaps between arms, handles, or letters to make sure the transparent cutout matches what you need.
+
+---
+
+## Privacy and File Handling
+
+Many online editors force you to create an account or keep copies of your uploads in cloud libraries. Solva is built around a simpler privacy-first workflow: you open the page, upload your PNG, JPG, or WebP file (up to 10 MB), and Solva processes the image in memory to generate your transparent PNG. Uploads are not stored on Solva's servers, making it a practical option for work assets, product photos, and personal images alike.
+
+---
+
+## Related Tools for Your Image Workflow
+
+Once your transparent PNG is ready, you can keep your workflow lightweight with complementary tools built alongside Solva by [FutureSolutionAI](https://futuresolutionai.com). If you need to convert your transparent PNG into WebP or another web format for faster page loads, use [BestConvert](https://bestconvert.site). Creators assembling video thumbnails or social media graphics can also gather reference clips with [BestDownloader](https://bestdownloader.site).
+
+Ready to remove a background right now? Open [Solva's Free Background Remover](/) to make your PNG transparent in seconds — free, browser-based, with no account and no watermark.
+`,
+  },
+  {
+    slug: "passport-photo-size-guide",
+    title: "Passport Photo Size Guide",
+    seoTitle: "Passport Photo Size Guide — Official Sizes by Country",
+    description:
+      "Passport photo sizes explained, plus how to make a correctly sized passport photo free with Solva's Portrait & Passport studio. No account needed.",
+    publishedAt: "2026-12-18",
+    readTime: "4 min read",
+    category: "Portrait & ID",
+    author: "Solva Editorial Team",
+    tags: ["Passport Photo", "ID Photo Sizes", "Portrait Studio", "Print Sheet"],
+    faqs: [
+      {
+        question: "What size is a US passport photo?",
+        answer:
+          "A US passport photo is 2 × 2 inches (51 × 51 mm). Always verify current framing and background rules with the official US government source before submitting.",
+      },
+      {
+        question: "What background colour?",
+        answer:
+          "Most passport authorities require a plain white or light, uniform background with no shadows or patterns. Always check your country's official rules before printing.",
+      },
+      {
+        question: "Can I make it on my phone?",
+        answer:
+          "Yes. Solva runs in any modern mobile or desktop browser, so you can create a passport photo on your phone with no app install and no account.",
+      },
+      {
+        question: "Is Solva's passport tool free?",
+        answer:
+          "Yes. Solva's Portrait & Passport studio is completely free with no account, no watermark, and no credit card required.",
+      },
+    ],
+    content: `
+Most countries use a **35 × 45 mm** passport photo, while the United States uses **2 × 2 inches (51 × 51 mm)**. Because passport, visa, and national ID dimensions can vary by document type or change over time, always check your country's official government requirement before printing or submitting your application.
+
+---
+
+## Common Passport Photo Sizes by Country
+
+The table below summarizes widely used passport photo dimensions for quick reference. Requirements for head height, margins, paper finish, and background shade can differ between renewals, visas, and new applications, so always **verify with official source** guidelines from your issuing agency or embassy before submitting.
+
+| Country / Region | Common Passport Size | Official Check Note |
+| --- | --- | --- |
+| United States | 2 × 2 in (51 × 51 mm) | Square format; verify with official source |
+| UK, EU & Schengen Countries | 35 × 45 mm | Standard rectangular format; verify with official source |
+| Bangladesh | 40 × 50 mm | Standard passport format; verify with official source |
+
+Keep in mind that digital uploads and printed applications can have separate rules. Even when the physical ratio is the same, official portals may specify exact pixel minimums, file formats, or head-to-frame proportions. Checking the official agency page first saves you from rejection delays.
+
+---
+
+## How to Make a Passport Photo Free with Solva
+
+You can prepare a clean, properly framed passport or ID photo right in your browser using [Solva's Portrait & Passport Studio](/portrait) — free, with no account, no watermark, and no software install:
+
+1. **Upload:** Open [Solva's Portrait & Passport Studio](/portrait) and upload a clear front-facing photo in PNG, JPG, or WebP format (up to 10 MB). Solva removes the original background in memory without storing your photo.
+2. **Pick size:** Choose the matching official passport or ID photo size in the studio, adjust framing so your head and shoulders sit naturally inside the frame, and select a plain background color such as white.
+3. **Download:** Save your finished passport photo directly to your phone or computer with no watermark and no sign-up required.
+4. **Print sheet option:** If you need physical copies, use the built-in print sheet layout to arrange multiple copies of your passport photo on a single page so you can print them at home or at a local print shop.
+
+If you only need a transparent cutout of a portrait or product without passport framing, you can also use [Solva's free background remover](/) on the homepage.
+
+---
+
+## Practical Photo Checklist Before You Upload
+
+Even the best sizing tool cannot fix a blurry or poorly posed original photo. Take a moment to check these essentials when taking your picture at home:
+
+- **Even front lighting:** Stand facing a window or soft light source so both sides of your face are evenly lit, with no heavy shadow across your cheek or behind your head.
+- **Neutral expression and posture:** Look straight into the camera with your shoulders level, eyes open, and mouth closed unless your country's rules specify otherwise.
+- **Camera at eye level:** Ask a friend to hold the camera or use a tripod at eye height rather than taking a close-up arm's-length selfie, which can distort facial proportions.
+- **Plain, contrasting clothing:** Wear everyday clothing that contrasts with a white or light background so your shoulders stay clearly visible.
+- **No glare or obstructions:** Remove hats or accessories unless permitted under official guidelines, and make sure there is no glare on your face.
+
+---
+
+## Privacy for Sensitive ID Photos
+
+Passport and identity photos are personal documents you should not have to leave sitting in someone else's cloud account. Solva processes uploaded photos in memory and does not store them on Solva's servers, and no account is required to use the tool.
+
+---
+
+## Helpful Companion Tools
+
+Solva is built by [FutureSolutionAI](https://futuresolutionai.com) alongside other browser-based utilities for everyday document and media tasks. If an application portal asks for a specific format after you download your image, [BestConvert](https://bestconvert.site) helps convert between common image and PDF formats, and creators working on video or social projects can find media utilities at [BestDownloader](https://bestdownloader.site).
+
+Need your photo ready now? Open [Solva's Portrait & Passport Studio](/portrait) to frame your passport photo, pick your background color, and download a clean single image or printable sheet for free.
+`,
+  },
+  {
+    slug: "white-background-product-photos",
+    title: "How to Make White Background Product Photos — Free",
+    seoTitle: "How to Make White Background Product Photos Free",
+    description:
+      "Make clean white background product photos free: remove the background with Solva and place your product on white. No account, no watermark.",
+    publishedAt: "2026-12-18",
+    readTime: "4 min read",
+    category: "E-Commerce",
+    author: "Solva Editorial Team",
+    tags: ["White Background", "Product Photography", "E-Commerce", "Free Background Remover"],
+    faqs: [
+      {
+        question: "Is a white background required for marketplaces?",
+        answer:
+          "Often yes. Many online marketplaces require a plain white background for main listing photos, so always check your specific marketplace's image rules.",
+      },
+      {
+        question: "Can I use a transparent PNG instead?",
+        answer:
+          "Yes. If your store theme, catalog, or banner design supports transparency, you can download a transparent PNG from Solva instead of adding a white background.",
+      },
+      {
+        question: "Does Solva add a watermark?",
+        answer:
+          "No. Every image you download from Solva is completely watermark-free and requires no account.",
+      },
+      {
+        question: "What size should product photos be?",
+        answer:
+          "Use the largest clear, sharp photo you have so edges stay crisp when customers zoom in; Solva accepts PNG, JPG, and WebP uploads up to 10 MB.",
+      },
+    ],
+    content: `
+To make a clean white background product photo for free, upload your product image to [Solva](/), let the AI remove the original background automatically, choose a solid white background in the built-in editor, and download the finished photo. Solva is completely free, requires no account, adds no watermark, and processes uploads in memory without storing your files.
+
+---
+
+## Step-by-Step: Put Your Product on a White Background
+
+You do not need a studio sweep or paid editing suite to create clean e-commerce product listings. Follow these four quick steps in your browser on [Solva](/):
+
+1. **Upload your product photo:** Open [Solva's free background remover](/) and upload a PNG, JPG, or WebP photo up to 10 MB from your phone or desktop.
+2. **Remove the background:** Wait a few seconds while Solva isolates the product automatically in memory. Your original photo is not stored on Solva's servers.
+3. **Set a white background in the editor:** Once the transparent cutout appears, switch to the built-in background editor and select a clean solid white background — or keep the transparent PNG if you want to reuse the cutout across banners and ads.
+4. **Download your product image:** Save the clean, watermark-free image directly to your device and upload it to your store or marketplace listing.
+
+---
+
+## Shooting Tips for Cleaner White-Background Product Photos
+
+Getting the lighting and framing right when you take the photo makes a noticeable difference in the final cutout. Before uploading to Solva, follow these practical photography tips:
+
+- **Use good, even lighting:** Shoot near a bright window with diffused daylight or use two balanced soft light sources. Even lighting keeps colors true to life and prevents dark patches along product edges.
+- **Create clear contrast with the background:** If you are photographing a white mug, silver jewelry, or light-colored packaging, shoot in front of a slightly darker neutral surface so the AI can clearly see where the product stops and the background begins.
+- **Centre the product:** Place the item straight and centered in the frame with comfortable breathing room on all four sides. Cropping too tightly leaves no margin for marketplace thumbnails.
+- **Avoid harsh shadows and glare:** Hard cast shadows can confuse edges or leave dark halos around the base of an item. Stepping the product slightly away from the wall and diffusing your light source keeps edges crisp.
+- **Check marketplace background rules:** Many online marketplaces require a pure plain white background for main product images, with no props, badges, or overlaid text. Always review your marketplace's current photo guidelines before publishing listings.
+
+---
+
+## Transparent PNG vs. Solid White Background
+
+Both formats have a place in an online store workflow, and Solva supports both in one pass:
+
+- **Solid white background:** Best for primary product listing grids and marketplaces that require a uniform plain white backdrop so every item looks consistent side by side.
+- **Transparent PNG:** Best for homepage hero banners, comparison tables, email promotions, and dark-mode store sections where the product needs to float naturally over colored layouts.
+
+### Quick Pre-Upload Listing Checklist
+
+Before uploading your finished white-background product photo to your store or marketplace, run a quick final check:
+
+- Inspect edges closely around handles, labels, zippers, or transparent packaging to make sure no stray background pixels remain.
+- Confirm the product fills most of the frame evenly with clean margins on all four sides and is not tilted or clipped.
+- Keep lighting and color tone consistent across every angle of the same product so your gallery looks cohesive.
+
+If your store also features founder bios, customer support avatars, or team profile photos, you can frame clean headshots with matching backgrounds in [Solva's Portrait & Passport Studio](/portrait).
+
+---
+
+## Keep Product Catalog Workflows Fast and Private
+
+Small sellers, solo brands, and catalog managers often process dozens of product shots before a launch. Because Solva runs directly in your browser with no account required and processes uploads in memory without storing them, you can clean up unreleased product photos quickly and privately.
+
+Solva is developed by [FutureSolutionAI](https://futuresolutionai.com). Once your product photos are ready, you can convert transparent PNGs to lighter web formats with [BestConvert](https://bestconvert.site) to keep store pages fast, or use [BestDownloader](https://bestdownloader.site) when organizing social video clips for product launches.
+
+Ready to clean up your next listing? Open [Solva's Free Background Remover](/) to remove your product background and set a crisp white backdrop in seconds — free, with no account and no watermark.
+`,
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {

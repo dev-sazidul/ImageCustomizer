@@ -41,9 +41,9 @@ describe("route metadata", () => {
     }
   });
 
-  it("indexes /blog and all 6 SEO blog posts in sitemap paths", () => {
+  it("indexes /blog and all 9 SEO blog posts in sitemap paths", () => {
     expect(SITEMAP_PATHS).toContain("/blog");
-    expect(BLOG_POSTS).toHaveLength(6);
+    expect(BLOG_POSTS).toHaveLength(9);
     for (const post of BLOG_POSTS) {
       const path = `/blog/${post.slug}`;
       expect(SITEMAP_PATHS).toContain(path);
