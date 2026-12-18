@@ -8,6 +8,7 @@ import { useBackgroundRemoval } from "../hooks/useBackgroundRemoval";
 import { Dropzone } from "../components/uploader/Dropzone";
 import { Workspace } from "../components/image-preview/Workspace";
 import { AdSlot } from "../components/ads/AdSlot";
+import { BlogGuides } from "../components/home/BlogGuides";
 import { Features } from "../components/home/Features";
 import { HowItWorks } from "../components/home/HowItWorks";
 import { ErrorBanner } from "../components/common/ErrorBanner";
@@ -99,6 +100,7 @@ export function HomePage() {
         <AdSlot placement="midContent" />
       </div>
       <Features />
+      <BlogGuides />
     </>
   );
 }

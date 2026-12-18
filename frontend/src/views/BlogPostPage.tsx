@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { ReactNode } from "react";
-import { getBlogPost } from "../data/blogPosts";
+import { BLOG_POSTS, getBlogPost } from "../data/blogPosts";
 import { Link } from "../lib/navigation";
 import { useDocumentTitle } from "../hooks/useObjectUrl";
 import { NotFoundPage } from "./NotFoundPage";
@@ -244,6 +244,11 @@ export function BlogPostPage({ slug }: { slug: string }) {
     return <NotFoundPage />;
   }
 
+  const currentIndex = BLOG_POSTS.findIndex((item) => item.slug === post.slug);
+  const relatedPosts = [1, 2, 3]
+    .map((offset) => BLOG_POSTS[(currentIndex + offset) % BLOG_POSTS.length])
+    .filter((item): item is NonNullable<typeof item> => Boolean(item) && item.slug !== post.slug);
+
   return (
     <article className="mx-auto w-full max-w-4xl px-5 py-12 sm:py-16">
       <nav aria-label="Breadcrumb" className="mb-8">
@@ -308,10 +313,45 @@ export function BlogPostPage({ slug }: { slug: string }) {
             to="/portrait"
             className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-ink shadow-sm hover:bg-paper"
           >
-            Create Passport & Avatar Photo
+            Create Passport &amp; Avatar Photo
           </Link>
         </div>
       </div>
+
+      <section aria-labelledby="related-guides-heading" className="mt-12 border-t border-line pt-10">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="related-guides-heading" className="text-xl font-bold tracking-tight text-ink">
+            Related Background Removal Guides
+          </h2>
+          <Link to="/blog" className="text-sm font-semibold text-brand hover:text-brand-dark">
+            All tutorials →
+          </Link>
+        </div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          {relatedPosts.map((related) => (
+            <article
+              key={related.slug}
+              className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 transition hover:border-brand/40"
+            >
+              <div>
+                <span className="inline-block rounded-md bg-paper px-2 py-0.5 text-xs font-semibold text-brand">
+                  {related.category}
+                </span>
+                <h3 className="mt-3 text-base font-semibold leading-snug text-ink">
+                  <Link to={`/blog/${related.slug}`} className="hover:text-brand">
+                    {related.title}
+                  </Link>
+                </h3>
+              </div>
+              <p className="mt-4 text-xs font-semibold">
+                <Link to={`/blog/${related.slug}`} className="text-brand hover:text-brand-dark">
+                  Read guide →
+                </Link>
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
     </article>
   );
 }

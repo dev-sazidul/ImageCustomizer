@@ -130,7 +130,9 @@ describe("Solva app", () => {
     expect(await screen.findByRole("heading", { name: "Privacy" })).toBeInTheDocument();
     expect(screen.getByText(/neither your original upload nor the resulting transparent PNG cutout is stored/i)).toBeInTheDocument();
     expect(screen.getByText(/scripts on the page cannot read/i)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Advertising \(Google AdSense\) & Consent/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Advertising \(Google AdSense\), Funding Choices CMP & Consent Mode v2/i }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/Advertising is not configured/i)).not.toBeInTheDocument();
   });
 

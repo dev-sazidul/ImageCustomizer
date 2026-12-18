@@ -322,6 +322,7 @@ export function PortraitTool({
       const ext = format === "jpeg" ? "jpg" : "png";
       downloadBlob(blob, `solva-${preset.id}.${ext}`, {
         fileType: ext,
+        linkText: ext === "jpg" ? "Download JPG" : "Download PNG",
         toolName: "portrait_studio",
         downloadMethod: "portrait_photo",
       });
@@ -353,6 +354,7 @@ export function PortraitTool({
       const blob = await blobWithDpi(await canvasBlob(canvas, "jpeg", JPEG_QUALITY), 300);
       downloadBlob(blob, `solva-${preset.id}-${paper}-sheet.jpg`, {
         fileType: "jpg",
+        linkText: "Download JPG",
         toolName: "portrait_studio",
         downloadMethod: `print_sheet_${paper}`,
       });

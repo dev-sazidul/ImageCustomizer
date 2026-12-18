@@ -7,11 +7,23 @@ import {
 
 export type DownloadTrackingMeta = {
   fileType?: DownloadFileType;
+  linkText?: string;
   toolName: DownloadToolName;
   downloadMethod: string;
 };
 
 export function downloadBlob(blob: Blob, filename: string, tracking?: DownloadTrackingMeta): void {
+  // Fire GA4 file_download before triggering the synthetic blob download so the event is never lost.
+  if (tracking) {
+    trackFileDownload({
+      fileName: filename,
+      fileType: tracking.fileType ?? inferDownloadFileType(filename),
+      linkText: tracking.linkText,
+      toolName: tracking.toolName,
+      downloadMethod: tracking.downloadMethod,
+    });
+  }
+
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
@@ -22,14 +34,6 @@ export function downloadBlob(blob: Blob, filename: string, tracking?: DownloadTr
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  if (tracking) {
-    trackFileDownload({
-      fileName: filename,
-      fileType: tracking.fileType ?? inferDownloadFileType(filename),
-      toolName: tracking.toolName,
-      downloadMethod: tracking.downloadMethod,
-    });
-  }
   // Revoking in the same tick can cancel the download in some browsers.
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }

@@ -20,6 +20,15 @@ export function BlogIndexPage() {
           Master transparent PNG creation, e-commerce product clipping, profile picture design,
           and web image performance with practical, in-depth guides from the Solva team.
         </p>
+        <div className="mt-5 flex flex-wrap gap-3 text-sm font-semibold">
+          <Link to="/" className="text-brand hover:text-brand-dark">
+            Free Background Remover →
+          </Link>
+          <span className="text-line" aria-hidden="true">•</span>
+          <Link to="/portrait" className="text-brand hover:text-brand-dark">
+            Portrait &amp; Passport Photo Studio →
+          </Link>
+        </div>
       </header>
 
       <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">

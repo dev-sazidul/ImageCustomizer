@@ -1,4 +1,4 @@
-const CACHE = "solva-shell-v1";
+const CACHE = "solva-shell-v2";
 const CORE = ["/offline.html", "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/apple-touch-icon.png"];
 const PRIVATE_PATH = /^\/(api|profile|account|forgot-password|reset-password)(\/|$)/;
 
@@ -6,8 +6,9 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(CORE))
-      .then(() => self.skipWaiting()),
+      .then((cache) => cache.addAll(CORE).catch(() => undefined))
+      .then(() => self.skipWaiting())
+      .catch(() => undefined),
   );
 });
 
@@ -16,7 +17,8 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
-      .then(() => self.clients.claim()),
+      .then(() => self.clients.claim())
+      .catch(() => undefined),
   );
 });
 
@@ -39,26 +41,44 @@ self.addEventListener("fetch", (event) => {
 });
 
 async function cacheFirst(request) {
-  const cached = await caches.match(request);
-  if (cached) return cached;
-  const response = await fetch(request);
-  if (response.ok && response.type === "basic") {
-    const cache = await caches.open(CACHE);
-    cache.put(request, response.clone());
+  try {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+  } catch {
+    // Ignore CacheStorage lookup errors.
   }
-  return response;
+  try {
+    const response = await fetch(request);
+    if (response.ok && response.type === "basic") {
+      caches
+        .open(CACHE)
+        .then((cache) => cache.put(request, response.clone()))
+        .catch(() => undefined);
+    }
+    return response;
+  } catch {
+    return Response.error();
+  }
 }
 
 async function networkFirst(request) {
-  const cache = await caches.open(CACHE);
   try {
     const response = await fetch(request);
-    if (response.ok && response.type === "basic") cache.put(request, response.clone());
+    if (response.ok && response.type === "basic") {
+      caches
+        .open(CACHE)
+        .then((cache) => cache.put(request, response.clone()))
+        .catch(() => undefined);
+    }
     return response;
   } catch {
-    const cached = await caches.match(request);
-    if (cached) return cached;
-    const offline = await caches.match("/offline.html");
-    return offline || Response.error();
+    try {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      const offline = await caches.match("/offline.html");
+      return offline || Response.error();
+    } catch {
+      return Response.error();
+    }
   }
 }

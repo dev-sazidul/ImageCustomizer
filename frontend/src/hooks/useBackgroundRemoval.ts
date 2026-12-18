@@ -99,6 +99,7 @@ export function useBackgroundRemoval(maxBytes: number) {
     if (!resultBlob) return;
     downloadBlob(resultBlob, "solva-cutout.png", {
       fileType: "png",
+      linkText: "Download PNG",
       toolName: "background_remover",
       downloadMethod: "transparent_png",
     });
@@ -113,6 +114,7 @@ export function useBackgroundRemoval(maxBytes: number) {
         const method = background.trim().toUpperCase() === "#FFFFFF" ? "jpg_white" : "jpg_background";
         downloadBlob(await flattenToJpeg(resultBlob, background), "solva-cutout.jpg", {
           fileType: "jpg",
+          linkText: "Download JPG",
           toolName: "background_remover",
           downloadMethod: method,
         });

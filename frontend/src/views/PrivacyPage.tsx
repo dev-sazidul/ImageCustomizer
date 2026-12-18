@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { useAdConsent } from "../ads/consent";
 import { Button } from "../components/common/Button";
 import { TextPage } from "../components/layout/TextPage";
@@ -9,7 +11,19 @@ import { useAppConfig } from "../shell/ConfigProvider";
 export function PrivacyPage() {
   const consent = useAdConsent();
   const { config } = useAppConfig();
+  const [cmpNotice, setCmpNotice] = useState<string | null>(null);
   const contactEmail = config.contact_email?.trim() || DEFAULT_CONTACT_EMAIL;
+
+  function handleOpenConsentDialog() {
+    const opened = consent.openPrivacySettings(true);
+    if (opened) {
+      setCmpNotice(null);
+    } else {
+      setCmpNotice(
+        "The regional consent dialog applies to visitors in the EEA, UK, and Switzerland when Google Funding Choices is active. Outside those regions, you can manage ad and analytics preferences using the Google opt-out links below.",
+      );
+    }
+  }
 
   return (
     <TextPage title="Privacy">
@@ -39,18 +53,30 @@ export function PrivacyPage() {
       <h2 className="pt-4 text-xl font-semibold tracking-tight text-ink">Analytics (Google Analytics 4 &amp; Microsoft Clarity)</h2>
       <p>
         We use <strong>Google Analytics 4</strong> to measure aggregate traffic, page views, and anonymous download
-        counts (such as PNG or JPG export format and tool used), and <strong>Microsoft Clarity</strong> to understand
-        layout usability through aggregated interaction signals (such as clicks, scroll depth, and rendering errors).
-        Neither tool receives your uploaded photos as file uploads. Optional analytics and advertising storage default
-        to denied under Google Consent Mode v2 and Clarity Consent v2 until consent is granted.
+        counts (such as PNG or JPG export format), and <strong>Microsoft Clarity</strong> to understand layout usability
+        through aggregated interaction signals (such as clicks, scroll depth, and rendering errors). Neither tool
+        receives your uploaded photos as file uploads.
       </p>
 
-      <h2 className="pt-4 text-xl font-semibold tracking-tight text-ink">Advertising (Google AdSense) &amp; Consent</h2>
+      <h2 className="pt-4 text-xl font-semibold tracking-tight text-ink">
+        Advertising (Google AdSense), Funding Choices CMP &amp; Consent Mode v2
+      </h2>
       <p>
-        This site integrates <strong>Google AdSense</strong> to support free image processing. When permitted by your
-        consent settings and regional regulations, Google and its advertising partners may use cookies or web beacons to
-        serve and measure personalized or non-personalized ads based on your visits to this and other websites. You can
-        review how Google uses data from partner sites in{" "}
+        This site uses <strong>Google AdSense</strong> to support free image processing and integrates{" "}
+        <strong>Google AdSense Privacy &amp; Messaging (Funding Choices)</strong>, a Google-certified IAB TCF v2.2
+        Consent Management Platform (CMP), together with <strong>Google Consent Mode v2</strong>.
+      </p>
+      <p>
+        Consent defaults are region-aware: for visitors in the European Economic Area (EEA), the United Kingdom, and
+        Switzerland, <code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code>, and{" "}
+        <code>analytics_storage</code> default to <strong>denied</strong> until you make a choice in the Funding Choices
+        prompt. While denied, Google tags send only cookieless Consent Mode pings without setting analytics or
+        advertising cookies, and Microsoft Clarity Consent Mode v2 is kept denied. For visitors outside those regulated
+        regions, analytics and advertising storage default to granted so standard site measurement and ads operate
+        normally. Background removal works identically regardless of your cookie preference.
+      </p>
+      <p>
+        You can review how Google uses data from partner sites in{" "}
         <a
           href="https://policies.google.com/technologies/partner-sites"
           target="_blank"
@@ -58,8 +84,8 @@ export function PrivacyPage() {
           className="font-medium text-brand underline underline-offset-2"
         >
           Google’s Privacy &amp; Terms
-        </a>{" "}
-        and manage ad personalization in{" "}
+        </a>
+        , manage ad personalization in{" "}
         <a
           href="https://adssettings.google.com"
           target="_blank"
@@ -68,36 +94,30 @@ export function PrivacyPage() {
         >
           Google Ads Settings
         </a>
+        , or opt out of Google Analytics across sites with the{" "}
+        <a
+          href="https://tools.google.com/dlpage/gaoptout"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-brand underline underline-offset-2"
+        >
+          Google Analytics Opt-out Browser Add-on
+        </a>
         .
       </p>
-      <p>
-        For visitors in the European Economic Area (EEA), the United Kingdom, and Switzerland, serving regulated ads
-        requires a Google-certified IAB TCF v2.2 Consent Management Platform (CMP), such as Google AdSense Privacy &amp;
-        Messaging (Funding Choices). When a certified TCF CMP prompt is presented in your region, its consent signals
-        govern ad and analytics storage. You can also set or update your browser-level preference below at any time;
-        note that this local browser control stores your choice only in this browser and is itself not a standalone
-        IAB-certified CMP. Background removal works identically if you decline optional cookies.
-      </p>
 
-      <div className="rounded-2xl border border-line bg-white p-4">
-        <p className="text-sm font-medium text-ink">
-          Current browser preference:{" "}
-          <span className="text-brand">
-            {consent.status === "granted"
-              ? "Optional cookies & ads allowed"
-              : consent.status === "denied"
-                ? "Optional cookies & ads declined"
-                : "Not set (defaults to denied)"}
-          </span>
+      <div id="privacy-settings" className="scroll-mt-24 rounded-2xl border border-line bg-white p-4">
+        <h3 className="text-base font-semibold text-ink">Change Your Privacy &amp; Consent Preferences</h3>
+        <p className="mt-1 text-sm text-muted">
+          Visitors in the EEA, the UK, and Switzerland can reopen the Google Funding Choices consent dialog at any time
+          using the button below or the <strong>Privacy settings</strong> link in the footer.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={consent.grant}>
-            Allow cookies &amp; ads in this browser
-          </Button>
-          <Button variant="ghost" onClick={consent.deny}>
-            Keep optional cookies &amp; ads off
+          <Button variant="secondary" onClick={handleOpenConsentDialog}>
+            Open Privacy settings
           </Button>
         </div>
+        {cmpNotice ? <p className="mt-3 text-xs leading-5 text-muted">{cmpNotice}</p> : null}
       </div>
 
       <h2 className="pt-4 text-xl font-semibold tracking-tight text-ink">Contact</h2>
