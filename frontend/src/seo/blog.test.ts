@@ -8,8 +8,8 @@ import { getSiteOrigin } from "./siteConfig";
 const origin = "https://solva.example";
 
 describe("SEO Blog Section and Sitemap", () => {
-  it("contains exactly 6 comprehensive blog posts", () => {
-    expect(BLOG_POSTS).toHaveLength(6);
+  it("contains exactly 9 comprehensive blog posts", () => {
+    expect(BLOG_POSTS).toHaveLength(9);
   });
 
   it("ensures every blog post is at least 700 words (AdSense-safe & comprehensive)", () => {

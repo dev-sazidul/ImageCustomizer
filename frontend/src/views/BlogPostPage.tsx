@@ -238,7 +238,7 @@ function MarkdownRenderer({ content }: { content: string }) {
 
 export function BlogPostPage({ slug }: { slug: string }) {
   const post = getBlogPost(slug);
-  useDocumentTitle(post ? post.title : "Article not found");
+  useDocumentTitle(post ? (post.seoTitle ?? post.title) : "Article not found");
 
   if (!post) {
     return <NotFoundPage />;

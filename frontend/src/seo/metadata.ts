@@ -1,4 +1,15 @@
+import {
+  BEST_FREE_REMOVER_FAQ_ITEMS,
+  BEST_FREE_REMOVER_TOOLS,
+} from "../data/bestFreeBackgroundRemoverFaq";
 import { BLOG_POSTS } from "../data/blogPosts";
+import { HOME_FAQ_ITEMS } from "../data/homeFaq";
+import { HOME_HOW_TO, PORTRAIT_HOW_TO, type HowToGuide } from "../data/howToSteps";
+import { PORTRAIT_FAQ_ITEMS } from "../data/portraitFaq";
+import { SOLVA_IN_NUMBERS_FAQ_ITEMS } from "../data/solvaInNumbersFaq";
+import { SOLVA_VS_ADOBE_EXPRESS_FAQ_ITEMS } from "../data/solvaVsAdobeExpressFaq";
+import { SOLVA_VS_CANVA_FAQ_ITEMS } from "../data/solvaVsCanvaFaq";
+import { SOLVA_VS_REMOVEBG_FAQ_ITEMS } from "../data/solvaVsRemovebgFaq";
 
 type PageMeta = {
   title: string;
@@ -12,6 +23,7 @@ type PageMeta = {
 
 type RouteSeo = {
   pageTitle: string;
+  documentTitle?: string;
   description: string;
   index: boolean;
   sitemap?: boolean;
@@ -23,6 +35,11 @@ const CORE_LAST_MODIFIED = "2026-12-08";
 
 export const HOME_DOCUMENT_TITLE = "Free Background Remover — Remove Image Background | Solva";
 export const ABOUT_DOCUMENT_TITLE = "About Solva — Privacy-First Free Background Remover";
+export const SOLVA_VS_REMOVEBG_TITLE = "Solva vs remove.bg — Free Background Remover Comparison";
+export const SOLVA_VS_CANVA_TITLE = "Solva vs Canva Background Remover — Free Comparison";
+export const SOLVA_VS_ADOBE_EXPRESS_TITLE = "Solva vs Adobe Express Background Remover — Free Comparison";
+export const BEST_FREE_REMOVER_TITLE = "Best Free Background Remover Tools Online (2026)";
+export const SOLVA_IN_NUMBERS_TITLE = "Solva in Numbers — Free Background Remover Facts";
 
 const LATEST_BLOG_DATE =
   BLOG_POSTS.reduce((latest, post) => (post.publishedAt > latest ? post.publishedAt : latest), "2026-11-10");
@@ -127,17 +144,62 @@ const ROUTES: Record<string, RouteSeo> = {
     sitemap: true,
     lastModified: CORE_LAST_MODIFIED,
   },
+  "/solva-vs-removebg": {
+    pageTitle: "Solva vs remove.bg",
+    description:
+      "Solva vs remove.bg compared: price, free downloads, watermark, account, formats, and privacy. Solva removes backgrounds free with no account and no watermark.",
+    index: true,
+    sitemap: true,
+    lastModified: "2026-12-18",
+  },
+  "/solva-vs-canva": {
+    pageTitle: "Solva vs Canva Background Remover",
+    description:
+      "Solva vs Canva background remover compared: Canva's background remover needs Canva Pro, Solva is free with no account and no watermark. See price, formats, and privacy.",
+    index: true,
+    sitemap: true,
+    lastModified: "2026-12-18",
+  },
+  "/solva-vs-adobe-express": {
+    pageTitle: "Solva vs Adobe Express Background Remover",
+    description:
+      "Solva vs Adobe Express background remover compared: account, price, watermark, formats, and privacy. Solva is free with no account and no watermark.",
+    index: true,
+    sitemap: true,
+    lastModified: "2026-12-18",
+  },
+  "/best-free-background-remover": {
+    pageTitle: "Best Free Background Remover Tools Online",
+    description:
+      "The best free background remover tools online compared: Solva, remove.bg, Canva, Adobe Express, and Fotor — price, watermark, account, and privacy.",
+    index: true,
+    sitemap: true,
+    lastModified: "2026-12-18",
+  },
+  "/solva-in-numbers": {
+    pageTitle: "Solva in Numbers",
+    description:
+      "Solva facts: 100% free, no account, no watermark, PNG/JPG/WebP up to 10 MB, transparent PNG download, uploads processed in memory and not stored.",
+    index: true,
+    sitemap: true,
+    lastModified: "2026-12-18",
+  },
 };
 
 for (const post of BLOG_POSTS) {
   ROUTES[`/blog/${post.slug}`] = {
     pageTitle: post.title,
+    documentTitle: post.seoTitle,
     description: post.description,
     index: true,
     sitemap: true,
     lastModified: post.publishedAt,
   };
 }
+
+const CUSTOM_BLOG_TITLES = new Set(
+  BLOG_POSTS.map((post) => post.seoTitle).filter((title): title is string => Boolean(title)),
+);
 
 export const SITEMAP_PATHS = Object.entries(ROUTES)
   .filter(([, route]) => route.index && route.sitemap !== false)
@@ -151,7 +213,28 @@ export function getRouteLastModified(pathname: string): string {
 export function formatDocumentTitle(pageTitle: string): string {
   if (pageTitle === "Home") return HOME_DOCUMENT_TITLE;
   if (pageTitle === "About Solva" || pageTitle === "About") return ABOUT_DOCUMENT_TITLE;
+  if (pageTitle === "Solva vs remove.bg") return SOLVA_VS_REMOVEBG_TITLE;
+  if (pageTitle === "Solva vs Canva Background Remover") return SOLVA_VS_CANVA_TITLE;
+  if (pageTitle === "Solva vs Adobe Express Background Remover") return SOLVA_VS_ADOBE_EXPRESS_TITLE;
+  if (pageTitle === "Best Free Background Remover Tools Online") return BEST_FREE_REMOVER_TITLE;
+  if (pageTitle === "Solva in Numbers") return SOLVA_IN_NUMBERS_TITLE;
+  if (CUSTOM_BLOG_TITLES.has(pageTitle)) return pageTitle;
   return `${pageTitle} — Solva`;
+}
+
+function buildHowToJsonLd(guide: HowToGuide): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: guide.name,
+    totalTime: guide.totalTime,
+    step: guide.steps.map((step) => ({
+      "@type": "HowToStep",
+      position: step.position,
+      name: step.name,
+      text: step.text,
+    })),
+  };
 }
 
 function normalizePath(pathname: string): string {
@@ -168,7 +251,7 @@ export function resolvePageMeta(pathname: string, origin: string): PageMeta {
   const index = route?.index ?? false;
   const base = origin.replace(/\/$/, "");
   const canonical = `${base}${path}`;
-  const title = formatDocumentTitle(pageTitle);
+  const title = route?.documentTitle ?? formatDocumentTitle(pageTitle);
   const pageUrl = canonical;
 
   const webPage: Record<string, unknown> = {
@@ -185,6 +268,44 @@ export function resolvePageMeta(pathname: string, origin: string): PageMeta {
   };
 
   const jsonLd: Record<string, unknown>[] = [webPage];
+
+  if (route) {
+    jsonLd.push(
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "@id": `${base}/#organization`,
+        name: "FutureSolutionAI",
+        url: `${base}/`,
+        logo: `${base}/icons/icon-512.png`,
+        email: "contact@imagecustomize.site",
+        founder: { "@type": "Person", name: "Md. Sazidul islam" },
+        foundingDate: "2026",
+        address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
+        sameAs: ["https://www.producthunt.com/products/solva-background-remover"],
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "@id": `${base}/#webapp`,
+        name: "Solva — Free Background Remover",
+        url: `${base}/`,
+        applicationCategory: "MultimediaApplication",
+        operatingSystem: "Any (web browser)",
+        browserRequirements: "Requires JavaScript",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        featureList: [
+          "AI background removal",
+          "Transparent PNG download",
+          "Background color editor",
+          "Portrait and passport photo sizes",
+          "No account required",
+          "Uploads processed in memory, not stored",
+        ],
+        publisher: { "@id": `${base}/#organization` },
+      },
+    );
+  }
 
   if (path === "/") {
     jsonLd.unshift(
@@ -209,6 +330,21 @@ export function resolvePageMeta(pathname: string, origin: string): PageMeta {
           priceCurrency: "USD",
         },
       },
+    );
+    jsonLd.push(
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: HOME_FAQ_ITEMS.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      },
+      buildHowToJsonLd(HOME_HOW_TO),
     );
   } else if (path === "/portrait") {
     jsonLd.push(
@@ -243,6 +379,197 @@ export function resolvePageMeta(pathname: string, origin: string): PageMeta {
             item: pageUrl,
           },
         ],
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: PORTRAIT_FAQ_ITEMS.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      },
+      buildHowToJsonLd(PORTRAIT_HOW_TO),
+    );
+  } else if (path === "/solva-vs-removebg") {
+    jsonLd.push(
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${base}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: pageTitle,
+            item: pageUrl,
+          },
+        ],
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: SOLVA_VS_REMOVEBG_FAQ_ITEMS.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      },
+    );
+  } else if (path === "/solva-vs-canva") {
+    jsonLd.push(
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${base}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: pageTitle,
+            item: pageUrl,
+          },
+        ],
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: SOLVA_VS_CANVA_FAQ_ITEMS.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      },
+    );
+  } else if (path === "/solva-vs-adobe-express") {
+    jsonLd.push(
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${base}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: pageTitle,
+            item: pageUrl,
+          },
+        ],
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: SOLVA_VS_ADOBE_EXPRESS_FAQ_ITEMS.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      },
+    );
+  } else if (path === "/best-free-background-remover") {
+    jsonLd.push(
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${base}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: pageTitle,
+            item: pageUrl,
+          },
+        ],
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: BEST_FREE_REMOVER_TITLE,
+        itemListOrder: "https://schema.org/ItemListOrderAscending",
+        numberOfItems: BEST_FREE_REMOVER_TOOLS.length,
+        itemListElement: BEST_FREE_REMOVER_TOOLS.map((tool) => ({
+          "@type": "ListItem",
+          position: tool.position,
+          name: tool.name,
+          url: tool.url,
+        })),
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: BEST_FREE_REMOVER_FAQ_ITEMS.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      },
+    );
+  } else if (path === "/solva-in-numbers") {
+    jsonLd.push(
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${base}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: pageTitle,
+            item: pageUrl,
+          },
+        ],
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: SOLVA_IN_NUMBERS_FAQ_ITEMS.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
       },
     );
   } else if (path.startsWith("/blog/")) {
@@ -288,6 +615,20 @@ export function resolvePageMeta(pathname: string, origin: string): PageMeta {
         },
       ],
     });
+    if (post?.faqs?.length) {
+      jsonLd.push({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: post.faqs.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      });
+    }
   } else if (route) {
     jsonLd.push({
       "@context": "https://schema.org",

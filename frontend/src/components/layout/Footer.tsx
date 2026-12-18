@@ -21,6 +21,27 @@ export function Footer() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-10">
         <EcosystemSection compact />
 
+        <div className="flex flex-col gap-2 border-t border-line/60 pt-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-xs font-semibold uppercase tracking-wide text-ink/75">Compare &amp; Guides</span>
+          <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Compare & Guides">
+            <Link to="/solva-vs-removebg" className="transition-colors hover:text-ink">
+              Solva vs remove.bg
+            </Link>
+            <Link to="/solva-vs-canva" className="transition-colors hover:text-ink">
+              Solva vs Canva
+            </Link>
+            <Link to="/solva-vs-adobe-express" className="transition-colors hover:text-ink">
+              Solva vs Adobe Express
+            </Link>
+            <Link to="/best-free-background-remover" className="transition-colors hover:text-ink">
+              Best free background remover
+            </Link>
+            <Link to="/solva-in-numbers" className="transition-colors hover:text-ink">
+              Solva in numbers
+            </Link>
+          </nav>
+        </div>
+
         <div className="flex flex-col gap-4 border-t border-line/60 pt-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p>Solva removes backgrounds from one image at a time. Fast, free, and private.</p>
