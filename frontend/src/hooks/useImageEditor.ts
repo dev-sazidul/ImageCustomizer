@@ -264,6 +264,7 @@ export function useImageEditor(foregroundUrl: string, maxBytes: number, fileName
         const fileType = format === "jpeg" ? "jpg" : format;
         downloadBlob(blob, editedFilename(fileName, format), {
           fileType,
+          linkText: fileType === "jpg" ? "Download JPG" : fileType === "webp" ? "Download WebP" : "Download PNG",
           toolName: "image_editor",
           downloadMethod: mode === "transparent" ? `editor_${fileType}_transparent` : `editor_${fileType}_background`,
         });

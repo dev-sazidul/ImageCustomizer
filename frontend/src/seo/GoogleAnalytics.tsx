@@ -1,9 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
-
-import { useAdConsent } from "../ads/consent";
+import { useEffect, useRef } from "react";
 
 declare global {
   interface Window {
@@ -25,21 +23,27 @@ function trackPageView(pathname: string) {
   });
 }
 
+/**
+ * Tracks client-side App Router navigations in GA4.
+ * Initial page load is sent directly by `gtag('config', ..., { send_page_view: true })`
+ * in app/layout.tsx so Consent Mode v2 handles both non-EEA hits and EEA cookieless pings.
+ */
 export function GoogleAnalytics() {
   const pathname = usePathname() || "/";
-  const consent = useAdConsent();
+  const initialPath = useRef<string | null>(null);
 
   useEffect(() => {
-    if (consent.status !== "granted") {
-      lastTrackedPath = "";
+    const page = pathname.startsWith("/") ? pathname : `/${pathname}`;
+    if (initialPath.current === null) {
+      initialPath.current = page;
+      lastTrackedPath = page;
       return;
     }
     const frame = window.requestAnimationFrame(() => {
-      const page = pathname.startsWith("/") ? pathname : `/${pathname}`;
       trackPageView(page);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [pathname, consent.status]);
+  }, [pathname]);
 
   return null;
 }

@@ -3,15 +3,21 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import sitemap from "../../app/sitemap";
-import { CONSENT_STORAGE_KEY, resetRuntimeConsentForTests, syncRuntimeConsent } from "../ads/consent";
-import { CLARITY_PROJECT_ID } from "../ads/publisher";
+import {
+  CONSENT_STORAGE_KEY,
+  resetRuntimeConsentForTests,
+  syncRuntimeConsent,
+  type TcfData,
+} from "../ads/consent";
+import { ADSENSE_PUBLISHER_ID, CLARITY_PROJECT_ID, EEA_UK_CH_REGIONS } from "../ads/publisher";
+import { BLOG_POSTS } from "../data/blogPosts";
 import { serverSettings } from "../server/settings";
 import { fetchHealth, fetchPublicConfig } from "../services/imageService";
 import App from "../shell/App";
 import { navigationState } from "../test/navigation-state";
 import { downloadBlob } from "../utils/download";
 import { resetDownloadTrackingForTests, trackFileDownload } from "./ga";
-import { resetPageViewTrackingForTests } from "./GoogleAnalytics";
+import { GoogleAnalytics, resetPageViewTrackingForTests } from "./GoogleAnalytics";
 import { ABOUT_DOCUMENT_TITLE, resolvePageMeta } from "./metadata";
 import { LEGACY_PATH_REDIRECTS, resolvePermanentRedirect } from "./redirects";
 
@@ -58,44 +64,39 @@ describe("SEO & technical fixes verification", () => {
     delete window.gtag;
     delete window.clarity;
     delete window.__tcfapi;
+    delete window.googlefc;
   });
 
-  it("tracks GA4 file_download only after analytics consent is granted and suppresses duplicates", () => {
-    const gtag = vi.fn();
+  it("fires GA4 file_download before triggering blob download with exact parameters and suppresses duplicates", () => {
+    const callOrder: string[] = [];
+    const gtag = vi.fn((..._args: unknown[]) => {
+      callOrder.push("gtag");
+    });
     window.gtag = gtag;
+
+    const origClick = HTMLAnchorElement.prototype.click;
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function () {
+      callOrder.push("anchor.click");
+    });
 
     const documentClickSpy = vi.fn();
     document.addEventListener("click", documentClickSpy);
     try {
-      // Consent unknown/denied: must NOT send file_download.
+      // No legacy localStorage key required: Consent Mode v2 handles region defaults & cookieless pings natively.
       downloadBlob(new Blob(["png"], { type: "image/png" }), "solva-cutout.png", {
         fileType: "png",
-        toolName: "background_remover",
-        downloadMethod: "transparent_png",
-      });
-      expect(gtag).not.toHaveBeenCalled();
-
-      localStorage.setItem(CONSENT_STORAGE_KEY, "denied");
-      downloadBlob(new Blob(["png"], { type: "image/png" }), "solva-cutout.png", {
-        fileType: "png",
-        toolName: "background_remover",
-        downloadMethod: "transparent_png",
-      });
-      expect(gtag).not.toHaveBeenCalled();
-
-      // Grant consent: file_download fires cleanly without bubbling click.
-      localStorage.setItem(CONSENT_STORAGE_KEY, "granted");
-      downloadBlob(new Blob(["png"], { type: "image/png" }), "solva-cutout.png", {
-        fileType: "png",
+        linkText: "Download PNG",
         toolName: "background_remover",
         downloadMethod: "transparent_png",
       });
 
+      expect(callOrder).toEqual(["gtag", "anchor.click"]);
       expect(documentClickSpy).not.toHaveBeenCalled();
       expect(gtag).toHaveBeenCalledTimes(1);
       expect(gtag).toHaveBeenCalledWith("event", "file_download", {
         file_name: "solva-cutout.png",
         file_extension: "png",
+        link_text: "Download PNG",
         file_type: "png",
         tool_name: "background_remover",
         download_method: "transparent_png",
@@ -106,6 +107,7 @@ describe("SEO & technical fixes verification", () => {
         trackFileDownload({
           fileName: "solva-cutout.png",
           fileType: "png",
+          linkText: "Download PNG",
           toolName: "background_remover",
           downloadMethod: "transparent_png",
         }),
@@ -113,23 +115,48 @@ describe("SEO & technical fixes verification", () => {
       expect(gtag).toHaveBeenCalledTimes(1);
 
       // Distinct JPG download fires cleanly without recreating a custom 'download' event.
-      downloadBlob(new Blob(["jpg"], { type: "image/jpeg" }), "solva-us-passport.jpg", {
+      downloadBlob(new Blob(["jpg"], { type: "image/jpeg" }), "solva-cutout.jpg", {
         fileType: "jpg",
-        toolName: "portrait_studio",
-        downloadMethod: "portrait_photo",
+        linkText: "Download JPG",
+        toolName: "background_remover",
+        downloadMethod: "jpg_white",
       });
       expect(gtag).toHaveBeenCalledTimes(2);
       expect(gtag).toHaveBeenLastCalledWith("event", "file_download", {
-        file_name: "solva-us-passport.jpg",
+        file_name: "solva-cutout.jpg",
         file_extension: "jpg",
+        link_text: "Download JPG",
         file_type: "jpg",
-        tool_name: "portrait_studio",
-        download_method: "portrait_photo",
+        tool_name: "background_remover",
+        download_method: "jpg_white",
       });
       expect(gtag.mock.calls.every((call) => call[1] !== "download")).toBe(true);
     } finally {
+      clickSpy.mockRestore();
+      HTMLAnchorElement.prototype.click = origClick;
       document.removeEventListener("click", documentClickSpy);
     }
+  });
+
+  it("tracks SPA route page_view transitions without duplicating initial load", async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag;
+    navigationState.pathname = "/";
+
+    const { rerender } = render(<GoogleAnalytics />);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    // Initial load is sent by gtag('config', ..., { send_page_view: true }) in layout.tsx.
+    expect(gtag).not.toHaveBeenCalled();
+
+    navigationState.pathname = "/portrait";
+    rerender(<GoogleAnalytics />);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(gtag).toHaveBeenCalledTimes(1);
+    expect(gtag).toHaveBeenCalledWith("event", "page_view", {
+      page_path: "/portrait",
+      page_location: `${window.location.origin}/portrait`,
+      page_title: document.title,
+    });
   });
 
   it("redirects www.imagecustomize.site to non-www HTTPS 301 and resolves all legacy URLs without chains or loops", () => {
@@ -140,7 +167,6 @@ describe("SEO & technical fixes verification", () => {
       }),
     ).toBe("https://imagecustomize.site/portrait?preset=us-passport");
 
-    // Non-www canonical routes must not loop.
     expect(
       resolvePermanentRedirect({
         requestUrl: "https://imagecustomize.site/portrait?preset=us-passport",
@@ -148,7 +174,6 @@ describe("SEO & technical fixes verification", () => {
       }),
     ).toBeNull();
 
-    // Reverse-proxy forwarded www + legacy slug resolves in a single hop.
     expect(
       resolvePermanentRedirect({
         requestUrl: "http://127.0.0.1:8080/contact-us?utm_source=footer",
@@ -177,7 +202,6 @@ describe("SEO & technical fixes verification", () => {
         hostHeader: "imagecustomize.site",
       });
       expect(target).toBe(`https://imagecustomize.site${to}?ref=nav`);
-      // Target itself must never redirect again (zero redirect chains).
       expect(
         resolvePermanentRedirect({
           requestUrl: target!,
@@ -207,12 +231,27 @@ describe("SEO & technical fixes verification", () => {
     expect(postEntry?.lastModified).toBe("2026-11-14");
   });
 
-  it("renders 'Our Free Ecosystem Tools' once per page and keeps About title consistent", async () => {
+  it("renders 'Our Free Ecosystem Tools' once per page, links homepage to /portrait and all blog posts, and cross-links blog posts", () => {
     for (const route of ["/", "/about", "/blog", "/blog/how-to-create-transparent-png-images"]) {
       navigationState.pathname = route;
       const view = render(<App />);
       const sections = screen.getAllByRole("region", { name: "Our Free Ecosystem Tools" });
       expect(sections).toHaveLength(1);
+      if (route === "/") {
+        const hrefs = Array.from(document.querySelectorAll("a")).map((a) => a.getAttribute("href"));
+        expect(hrefs).toContain("/portrait");
+        expect(hrefs).toContain("/blog");
+        for (const post of BLOG_POSTS) {
+          expect(hrefs).toContain(`/blog/${post.slug}`);
+        }
+      }
+      if (route === "/blog/how-to-create-transparent-png-images") {
+        const hrefs = Array.from(document.querySelectorAll("a")).map((a) => a.getAttribute("href"));
+        const otherBlogLinks = BLOG_POSTS.filter((p) => p.slug !== "how-to-create-transparent-png-images").filter((p) =>
+          hrefs.includes(`/blog/${p.slug}`),
+        );
+        expect(otherBlogLinks.length).toBeGreaterThanOrEqual(3);
+      }
       if (route === "/about") {
         expect(document.title).toBe(ABOUT_DOCUMENT_TITLE);
         expect(resolvePageMeta("/about", "https://imagecustomize.site").title).toBe(ABOUT_DOCUMENT_TITLE);
@@ -229,67 +268,83 @@ describe("SEO & technical fixes verification", () => {
     expect(serverSettings().contactEmail).toBe("ops@imagecustomize.site");
   });
 
-  it("synchronizes consent updates with both Google Consent Mode v2 and Microsoft Clarity", async () => {
+  it("integrates Funding Choices TCF v2.2 CMP, clears legacy localStorage consent, and opens Privacy settings via googlefc", async () => {
     const gtag = vi.fn();
     const clarity = vi.fn();
+    const showRevocationMessage = vi.fn();
+    const callbackQueue: Array<() => void> = [];
     window.gtag = gtag;
     window.clarity = clarity;
+    window.googlefc = {
+      callbackQueue,
+      showRevocationMessage,
+    };
+    localStorage.setItem(CONSENT_STORAGE_KEY, "denied");
 
+    expect(ADSENSE_PUBLISHER_ID).toBe("pub-5871594289590523");
     expect(CLARITY_PROJECT_ID).toBe("zbyhds1jgy");
+    expect(EEA_UK_CH_REGIONS).toHaveLength(32);
+    expect(EEA_UK_CH_REGIONS).toContain("GB");
+    expect(EEA_UK_CH_REGIONS).toContain("CH");
+    expect(EEA_UK_CH_REGIONS).not.toContain("BD");
 
-    syncRuntimeConsent("granted");
+    const tcfListeners: Array<(tcData: TcfData, ok: boolean) => void> = [];
+    window.__tcfapi = (_cmd, _ver, cb) => {
+      tcfListeners.push(cb);
+    };
+
+    navigationState.pathname = "/";
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Legacy custom localStorage key is cleaned up automatically.
+    expect(localStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull();
+    expect(tcfListeners.length).toBeGreaterThanOrEqual(1);
+
+    // 1. EEA visitor sees prompt (cmpuishown) -> Clarity denied.
+    tcfListeners[0]?.({ eventStatus: "cmpuishown", gdprApplies: true }, true);
+    expect(clarity).toHaveBeenCalledWith("consentv2", { ad_Storage: "denied", analytics_Storage: "denied" });
+
+    // 2. EEA visitor accepts -> gtag consent update granted & Clarity granted.
+    tcfListeners[0]?.(
+      {
+        eventStatus: "useractioncomplete",
+        gdprApplies: true,
+        purpose: { consents: { "1": true, "3": true, "4": true, "7": true } },
+      },
+      true,
+    );
     expect(gtag).toHaveBeenCalledWith("consent", "update", {
       ad_storage: "granted",
       ad_user_data: "granted",
       ad_personalization: "granted",
       analytics_storage: "granted",
     });
-    expect(clarity).toHaveBeenCalledWith("consentv2", {
-      ad_Storage: "granted",
-      analytics_Storage: "granted",
+
+    // 3. Footer "Privacy settings" reopens Funding Choices revocation dialog in EEA.
+    await user.click(screen.getByRole("button", { name: "Privacy settings" }));
+    expect(callbackQueue).toContain(showRevocationMessage);
+
+    // 4. EEA visitor denies -> gtag consent update denied & Clarity consent false.
+    tcfListeners[0]?.(
+      { eventStatus: "useractioncomplete", gdprApplies: true, purpose: { consents: { "1": false } } },
+      true,
+    );
+    expect(gtag).toHaveBeenCalledWith("consent", "update", {
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+      analytics_storage: "denied",
     });
-
-    const user = userEvent.setup();
-    navigationState.pathname = "/privacy";
-    render(<App />);
-    await user.click(screen.getByRole("button", { name: /Keep optional cookies & ads off/i }));
     expect(clarity).toHaveBeenCalledWith("consent", false);
-  });
 
-  it("sends GA4 page_view only after analytics consent is granted and attaches async __tcfapi CMP", async () => {
-    const gtag = vi.fn();
-    window.gtag = gtag;
-    navigationState.pathname = "/portrait";
-
-    const user = userEvent.setup();
-    render(<App />);
-    await screen.findByRole("heading", { name: "Portrait and passport photos" });
-
-    // Wait a tick for requestAnimationFrame: no page_view while consent is unknown.
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    expect(gtag.mock.calls.filter((c) => c[0] === "event" && c[1] === "page_view")).toHaveLength(0);
-
-    // Grant consent on /privacy -> updates consent and fires page_view once.
-    navigationState.pathname = "/privacy";
-    const view = render(<App />);
-    await user.click(screen.getByRole("button", { name: /Allow cookies & ads in this browser/i }));
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    const pageViews = gtag.mock.calls.filter((c) => c[0] === "event" && c[1] === "page_view");
-    expect(pageViews.length).toBeGreaterThanOrEqual(1);
-    expect(pageViews.at(-1)?.[2]).toMatchObject({ page_path: "/privacy" });
-    view.unmount();
-
-    // Async Funding Choices __tcfapi attaching after mount updates consent.
-    const tcfListeners: Array<(tcData: { eventStatus?: string; gdprApplies?: boolean; purpose?: { consents?: Record<string, boolean> } }, ok: boolean) => void> = [];
-    navigationState.pathname = "/";
-    render(<App />);
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    window.__tcfapi = (_cmd, _ver, cb) => {
-      tcfListeners.push(cb);
-    };
-    await new Promise((resolve) => setTimeout(resolve, 320));
-    expect(tcfListeners.length).toBeGreaterThanOrEqual(1);
-    tcfListeners[0]?.({ eventStatus: "useractioncomplete", gdprApplies: true, purpose: { consents: { "1": true } } }, true);
-    expect(gtag).toHaveBeenCalledWith("consent", "update", expect.objectContaining({ analytics_storage: "granted" }));
+    // 5. Direct syncRuntimeConsent helper works cleanly.
+    syncRuntimeConsent("granted");
+    expect(gtag).toHaveBeenLastCalledWith("consent", "update", {
+      ad_storage: "granted",
+      ad_user_data: "granted",
+      ad_personalization: "granted",
+      analytics_storage: "granted",
+    });
   });
 });

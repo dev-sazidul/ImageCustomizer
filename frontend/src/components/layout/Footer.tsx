@@ -1,11 +1,20 @@
-import { Link } from "../../lib/navigation";
+import { useAdConsent } from "../../ads/consent";
+import { Link, useNavigate } from "../../lib/navigation";
 import { DEFAULT_CONTACT_EMAIL } from "../../seo/siteConfig";
 import { useAppConfig } from "../../shell/ConfigProvider";
 import { EcosystemSection } from "./EcosystemSection";
 
 export function Footer() {
   const { config } = useAppConfig();
+  const consent = useAdConsent();
+  const navigate = useNavigate();
   const contactEmail = config.contact_email?.trim() || DEFAULT_CONTACT_EMAIL;
+
+  function handlePrivacySettings() {
+    if (!consent.openPrivacySettings()) {
+      navigate("/privacy#privacy-settings");
+    }
+  }
 
   return (
     <footer className="mt-auto border-t border-line bg-paper/60">
@@ -41,6 +50,13 @@ export function Footer() {
             <Link to="/privacy" className="transition-colors hover:text-ink">
               Privacy Policy
             </Link>
+            <button
+              type="button"
+              onClick={handlePrivacySettings}
+              className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted transition-colors hover:text-ink"
+            >
+              Privacy settings
+            </button>
             <Link to="/terms" className="transition-colors hover:text-ink">
               Terms of Service
             </Link>

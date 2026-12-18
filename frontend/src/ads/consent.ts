@@ -3,27 +3,39 @@ import { createContext, useContext } from "react";
 import type { ConsentStatus } from "./adConfig";
 import { CONSENT_STORAGE_KEY } from "./publisher";
 import {
+  clearLegacyStoredConsent,
+  isCmpRegionActive,
+  mapTcfToConsent,
+  openFundingChoicesPrivacySettings,
   readRuntimeConsent,
-  readStoredConsent,
   resetRuntimeConsentForTests,
+  setCmpRegionActive,
+  syncClarityConsent,
   syncRuntimeConsent,
-  writeStoredConsent,
+  type GranularConsentUpdate,
+  type TcfData,
 } from "./consentStore";
 
 export {
   CONSENT_STORAGE_KEY,
+  clearLegacyStoredConsent,
+  isCmpRegionActive,
+  mapTcfToConsent,
+  openFundingChoicesPrivacySettings,
   readRuntimeConsent,
-  readStoredConsent,
   resetRuntimeConsentForTests,
+  setCmpRegionActive,
+  syncClarityConsent,
   syncRuntimeConsent,
-  writeStoredConsent,
+  type GranularConsentUpdate,
+  type TcfData,
 };
 
 type AdConsentValue = {
   status: ConsentStatus;
   cmpManaged: boolean;
-  grant: () => void;
-  deny: () => void;
+  cmpApplies: boolean;
+  openPrivacySettings: (force?: boolean) => boolean;
 };
 
 export const AdConsentContext = createContext<AdConsentValue | null>(null);

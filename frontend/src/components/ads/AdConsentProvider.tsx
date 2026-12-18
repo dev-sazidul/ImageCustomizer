@@ -1,22 +1,25 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { AdConsentContext, readStoredConsent, syncRuntimeConsent, writeStoredConsent } from "../../ads/consent";
+import {
+  AdConsentContext,
+  clearLegacyStoredConsent,
+  mapTcfToConsent,
+  openFundingChoicesPrivacySettings,
+  setCmpRegionActive,
+  syncClarityConsent,
+  syncRuntimeConsent,
+} from "../../ads/consent";
 import type { ConsentStatus } from "../../ads/adConfig";
-import { useIsomorphicLayoutEffect } from "../../utils/isomorphicLayoutEffect";
 
 export function AdConsentProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<ConsentStatus>("unknown");
+  // Region-aware Consent Mode v2 defaults to granted outside EEA/UK/CH and denied inside EEA/UK/CH.
+  // Funding Choices (__tcfapi) updates this state automatically when GDPR applies.
+  const [status, setStatus] = useState<ConsentStatus>("granted");
   const [cmpManaged, setCmpManaged] = useState(false);
-
-  useIsomorphicLayoutEffect(() => {
-    const initial = readStoredConsent();
-    setStatus(initial);
-    if (initial !== "unknown") {
-      syncRuntimeConsent(initial);
-    }
-  }, []);
+  const [cmpApplies, setCmpApplies] = useState(false);
 
   useEffect(() => {
+    clearLegacyStoredConsent();
     if (typeof window === "undefined") return;
     let attached = false;
     let attempts = 0;
@@ -25,16 +28,34 @@ export function AdConsentProvider({ children }: { children: ReactNode }) {
       if (attached || typeof window.__tcfapi !== "function") return false;
       attached = true;
       setCmpManaged(true);
-      window.__tcfapi("addEventListener", 2, (tcData, success) => {
-        if (!success || !tcData) return;
-        if (tcData.gdprApplies === false) return;
-        if (tcData.eventStatus === "useractioncomplete" || tcData.eventStatus === "tcloaded") {
-          const purposeOne = Boolean(tcData.purpose?.consents?.["1"]);
-          const nextStatus: ConsentStatus = purposeOne ? "granted" : "denied";
-          setStatus(nextStatus);
-          syncRuntimeConsent(nextStatus);
-        }
-      });
+      try {
+        window.__tcfapi("addEventListener", 2, (tcData, success) => {
+          if (!success || !tcData) return;
+          if (tcData.gdprApplies === false) {
+            setCmpRegionActive(false);
+            setCmpApplies(false);
+            setStatus("granted");
+            syncClarityConsent("granted", "granted");
+            return;
+          }
+          if (tcData.gdprApplies === true) {
+            setCmpRegionActive(true);
+            setCmpApplies(true);
+            if (tcData.eventStatus === "cmpuishown") {
+              setStatus("denied");
+              syncClarityConsent("denied", "denied");
+              return;
+            }
+            if (tcData.eventStatus === "useractioncomplete" || tcData.eventStatus === "tcloaded") {
+              const mapped = mapTcfToConsent(tcData);
+              setStatus(mapped.status);
+              syncRuntimeConsent(mapped.status, mapped.granular);
+            }
+          }
+        });
+      } catch {
+        // Ignore TCF listener errors if a third-party blocker stubs __tcfapi.
+      }
       return true;
     };
 
@@ -53,18 +74,10 @@ export function AdConsentProvider({ children }: { children: ReactNode }) {
     () => ({
       status,
       cmpManaged,
-      grant: () => {
-        writeStoredConsent("granted");
-        setStatus("granted");
-        syncRuntimeConsent("granted");
-      },
-      deny: () => {
-        writeStoredConsent("denied");
-        setStatus("denied");
-        syncRuntimeConsent("denied");
-      },
+      cmpApplies,
+      openPrivacySettings: (force = false) => openFundingChoicesPrivacySettings(force),
     }),
-    [status, cmpManaged],
+    [status, cmpManaged, cmpApplies],
   );
 
   return <AdConsentContext.Provider value={value}>{children}</AdConsentContext.Provider>;
