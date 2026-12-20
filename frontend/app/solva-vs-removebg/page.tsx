@@ -10,53 +10,28 @@ export const metadata = metadataFor("/solva-vs-removebg");
 const COMPARISON_ROWS: Array<{ feature: string; solva: string; removeBg: string }> = [
   {
     feature: "Price",
-    solva: "Free",
-    removeBg: "Free tier + paid credits/subscription",
-  },
-  {
-    feature: "Free download",
-    solva: "Full-resolution transparent PNG",
-    removeBg: "Free preview-size download; paid credits/subscription for full size",
-  },
-  {
-    feature: "Watermark",
-    solva: "No watermark",
-    removeBg: "No watermark",
+    solva: "$0 — completely free",
+    removeBg: "Standalone site & self-service credits closed Dec 1, 2026; Canva Background Remover requires Canva Pro",
   },
   {
     feature: "Account required",
     solva: "No (optional)",
-    removeBg: "Account required for full features",
+    removeBg: "Yes (Canva account required)",
   },
   {
-    feature: "Supported formats",
-    solva: "PNG, JPG, WebP up to 10 MB",
-    removeBg: "Standard web image formats (PNG, JPG)",
+    feature: "Watermark",
+    solva: "None",
+    removeBg: "None on Canva Pro exports",
   },
   {
-    feature: "Output",
-    solva: "Transparent PNG (plus JPG/WebP in editor)",
-    removeBg: "Transparent PNG",
+    feature: "Uploads stored",
+    solva: "No — processed in memory, not stored",
+    removeBg: "Uploads saved in your Canva account library",
   },
   {
-    feature: "Background editor",
-    solva: "Built-in solid color, photo & crop editor",
-    removeBg: "Built-in background editor",
-  },
-  {
-    feature: "Portrait & passport sizes",
+    feature: "Portrait/passport sizes",
     solva: "Dedicated Portrait & Passport studio with official sizes & print sheets",
-    removeBg: "No dedicated passport photo studio",
-  },
-  {
-    feature: "Image storage",
-    solva: "Processed in memory, not stored",
-    removeBg: "Processed on remove.bg servers",
-  },
-  {
-    feature: "Install needed",
-    solva: "No — browser-based",
-    removeBg: "No — browser-based",
+    removeBg: "No dedicated passport photo studio (manual Canva sizing)",
   },
 ];
 
@@ -82,15 +57,16 @@ export default function SolvaVsRemoveBgPage() {
         <header className="mb-10">
           <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-5xl">Solva vs remove.bg</h1>
           <p className="mt-5 text-base leading-7 text-muted sm:text-lg">
-            Both Solva and remove.bg remove image backgrounds automatically with AI in your browser. The key difference
-            is access to full downloads: remove.bg&apos;s free plan limits download resolution and requires paid
-            credits/subscription for full-size files, while Solva is completely free with no account and no watermark.
+            remove.bg shut down its standalone website and self-service credits on December 1, 2026, moving its
+            background removal inside Canva (where Canva Background Remover is a paid Canva Pro feature). If you want a
+            standalone, free background remover with no account, no watermark, and no stored uploads, Solva is a direct
+            browser-based alternative.
           </p>
         </header>
 
         <section aria-labelledby="comparison-table-heading" className="mt-10">
           <h2 id="comparison-table-heading" className="text-2xl font-semibold tracking-tight text-ink">
-            Feature-by-Feature Comparison
+            Feature-by-Feature Comparison (December 2026)
           </h2>
           <div className="mt-5 overflow-x-auto rounded-3xl border border-line bg-white shadow-sm">
             <table className="w-full text-left text-sm">
@@ -103,7 +79,7 @@ export default function SolvaVsRemoveBgPage() {
                     Solva
                   </th>
                   <th scope="col" className="px-4 py-3.5 font-semibold">
-                    remove.bg
+                    remove.bg (now in Canva)
                   </th>
                 </tr>
               </thead>
@@ -131,9 +107,9 @@ export default function SolvaVsRemoveBgPage() {
               When to choose Solva
             </h2>
             <ul className="mt-4 list-disc space-y-2.5 pl-5 text-sm leading-6 text-muted">
-              <li>You want a free full transparent PNG download without paying for credits.</li>
-              <li>You prefer not to create an account, sign in, or add a credit card.</li>
-              <li>Privacy matters: uploads are processed in memory and are not stored on our servers.</li>
+              <li>You want a free standalone background remover ($0) without subscribing to Canva Pro.</li>
+              <li>You prefer not to create an account, sign in, or add a payment method.</li>
+              <li>Privacy matters: uploads are processed in memory and are not stored on Solva&apos;s servers.</li>
               <li>
                 You need official passport, visa, or LinkedIn headshot sizes in the{" "}
                 <Link href="/portrait" className="font-medium text-brand underline underline-offset-2">
@@ -141,7 +117,7 @@ export default function SolvaVsRemoveBgPage() {
                 </Link>
                 .
               </li>
-              <li>You want fast, one-off background removal and solid-color edits directly in your browser.</li>
+              <li>You want quick PNG, JPG, or WebP cutouts (up to 10 MB) as watermark-free transparent PNGs.</li>
             </ul>
           </section>
 
@@ -150,12 +126,18 @@ export default function SolvaVsRemoveBgPage() {
             className="rounded-3xl border border-line bg-white p-6"
           >
             <h2 id="choose-removebg-heading" className="text-xl font-semibold tracking-tight text-ink">
-              When remove.bg may fit better
+              When Canva (formerly remove.bg) may fit better
             </h2>
             <ul className="mt-4 list-disc space-y-2.5 pl-5 text-sm leading-6 text-muted">
-              <li>You want an established commercial brand with paid support plans.</li>
-              <li>Your team relies on paid API access or third-party plugin integrations.</li>
-              <li>You run large-scale bulk processing workflows for commercial teams on paid credits/subscription.</li>
+              <li>You already subscribe to Canva Pro and want background removal inside a full design editor.</li>
+              <li>Your workflow depends on Canva templates, brand kits, and team design collaboration.</li>
+              <li>
+                See our full{" "}
+                <Link href="/solva-vs-canva" className="font-medium text-brand underline underline-offset-2">
+                  Solva vs Canva comparison
+                </Link>{" "}
+                for a detailed breakdown.
+              </li>
             </ul>
           </section>
         </div>
@@ -181,7 +163,21 @@ export default function SolvaVsRemoveBgPage() {
             </Link>
           </div>
           <p className="mt-4 text-xs leading-5 text-muted">
-            Want cleaner edges around hair and glass? Read our step-by-step guide:{" "}
+            More comparisons and guides:{" "}
+            <Link
+              href="/solva-vs-canva"
+              className="font-medium text-brand underline underline-offset-2 hover:text-brand-dark"
+            >
+              Solva vs Canva
+            </Link>
+            ,{" "}
+            <Link
+              href="/best-free-background-remover"
+              className="font-medium text-brand underline underline-offset-2 hover:text-brand-dark"
+            >
+              Best Free Background Remover Tools
+            </Link>
+            , and{" "}
             <Link
               href="/blog/how-to-create-transparent-png-images"
               className="font-medium text-brand underline underline-offset-2 hover:text-brand-dark"
