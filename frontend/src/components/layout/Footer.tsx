@@ -81,6 +81,9 @@ export function Footer() {
             <Link to="/terms" className="transition-colors hover:text-ink">
               Terms of Service
             </Link>
+            <Link to="/copyright" className="transition-colors hover:text-ink">
+              Copyright
+            </Link>
           </nav>
         </div>
       </div>

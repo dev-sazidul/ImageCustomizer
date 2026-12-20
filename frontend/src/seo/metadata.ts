@@ -101,6 +101,14 @@ const ROUTES: Record<string, RouteSeo> = {
     sitemap: true,
     lastModified: CORE_LAST_MODIFIED,
   },
+  "/copyright": {
+    pageTitle: "Copyright & DMCA",
+    description:
+      "Read Solva's Copyright & DMCA policy covering user upload rights, in-memory processing with no storage or public hosting, takedown reporting, and site ownership.",
+    index: true,
+    sitemap: true,
+    lastModified: "2026-12-20",
+  },
   "/sign-in": {
     pageTitle: "Sign in to Solva",
     description: "Sign in to a Solva account. An account is optional. Guests can still remove a background and download it.",
@@ -147,10 +155,10 @@ const ROUTES: Record<string, RouteSeo> = {
   "/solva-vs-removebg": {
     pageTitle: "Solva vs remove.bg",
     description:
-      "Solva vs remove.bg compared: price, free downloads, watermark, account, formats, and privacy. Solva removes backgrounds free with no account and no watermark.",
+      "remove.bg shut down its standalone site on Dec 1, 2026 and moved into Canva Pro. Compare Solva ($0, no account, no watermark) as a free remove.bg alternative.",
     index: true,
     sitemap: true,
-    lastModified: "2026-12-18",
+    lastModified: "2026-12-20",
   },
   "/solva-vs-canva": {
     pageTitle: "Solva vs Canva Background Remover",
